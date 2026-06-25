@@ -1,0 +1,2 @@
+# This file keeps the models/ directory tracked by Git.
+# Serialised ML model artifacts (.pkl, .h5, .model) are excluded via .gitignore.

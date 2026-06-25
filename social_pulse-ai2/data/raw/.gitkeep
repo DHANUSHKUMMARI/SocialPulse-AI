@@ -1,0 +1,2 @@
+# This file keeps the data/raw/ directory tracked by Git.
+# Actual raw data files (JSON, CSV) are excluded via .gitignore.

@@ -1,0 +1,2 @@
+# This file keeps the data/processed/ directory tracked by Git.
+# Actual processed Parquet files are excluded via .gitignore.

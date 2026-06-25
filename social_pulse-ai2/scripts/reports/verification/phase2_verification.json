@@ -1,0 +1,142 @@
+{
+  "timestamp": "2026-06-25T16:22:32.014427",
+  "dataset_version": "v0.2.0",
+  "row_counts": {
+    "posts": 16882,
+    "comments": 50000
+  },
+  "engineered_metric_statistics": {
+    "views": {
+      "mean": 65831.22242625282,
+      "median": 21869.5,
+      "min": 49,
+      "max": 8367637,
+      "std": 181366.4565512766
+    },
+    "likes": {
+      "mean": 6137.982525767089,
+      "median": 1614.5,
+      "min": 2,
+      "max": 1644316,
+      "std": 23162.75102557541
+    },
+    "comments": {
+      "mean": 1227.1435848833078,
+      "median": 308.0,
+      "min": 0,
+      "max": 259980,
+      "std": 4424.683675685393
+    },
+    "shares": {
+      "mean": 760.0597085653359,
+      "median": 192.5,
+      "min": 0,
+      "max": 225271,
+      "std": 2993.4767460783582
+    },
+    "saves": {
+      "mean": 613.9373889349603,
+      "median": 156.0,
+      "min": 0,
+      "max": 240991,
+      "std": 2706.290950393543
+    },
+    "watch_time_minutes": {
+      "mean": 181.38039272598033,
+      "median": 52.74,
+      "min": 0.11,
+      "max": 39988.26,
+      "std": 566.6438012809949
+    },
+    "retention_rate": {
+      "mean": 0.5492539391067409,
+      "median": 0.546,
+      "min": 0.2,
+      "max": 0.9,
+      "std": 0.20257769333994866
+    },
+    "followers_gained": {
+      "mean": 265.8058879279706,
+      "median": 64.0,
+      "min": 0,
+      "max": 67548,
+      "std": 1070.6764122710183
+    },
+    "engagement_rate": {
+      "mean": 0.13112715243289125,
+      "median": 0.11011559015154254,
+      "min": 0.0198019801980198,
+      "max": 1.0674520674520676,
+      "std": 0.10209275678520867
+    },
+    "viral_score": {
+      "mean": 2.020893471532979,
+      "median": 1.6805590187014237,
+      "min": 0.198019801980198,
+      "max": 17.159852159852164,
+      "std": 1.587593639535217
+    },
+    "like_ratio": {
+      "mean": 0.09219794750181008,
+      "median": 0.07747587902725125,
+      "min": 0.0144672796106003,
+      "max": 0.7182952182952183,
+      "std": 0.07158883567868496
+    },
+    "comment_ratio": {
+      "mean": 0.018336973725036235,
+      "median": 0.0143528296171121,
+      "min": 0.0,
+      "max": 0.1883574341861327,
+      "std": 0.015641705053863482
+    },
+    "share_ratio": {
+      "mean": 0.011440758583280529,
+      "median": 0.0088281352527571,
+      "min": 0.0,
+      "max": 0.1292446292446292,
+      "std": 0.010144169559373056
+    },
+    "save_ratio": {
+      "mean": 0.009151472622764247,
+      "median": 0.007180970948584,
+      "min": 0.0,
+      "max": 0.0912363283954035,
+      "std": 0.007941176981414857
+    },
+    "follower_conversion_rate": {
+      "mean": 0.003921892249278126,
+      "median": 0.00291558790548875,
+      "min": 0.0,
+      "max": 0.0522857142857142,
+      "std": 0.0037646816242098867
+    }
+  },
+  "missing_value_summary": {
+    "platform_post_id": 0,
+    "platform": 0,
+    "content": 0,
+    "posted_at": 0,
+    "url": 0,
+    "category": 0,
+    "content_type": 0,
+    "hashtags": 0,
+    "views": 0,
+    "likes": 0,
+    "comments": 0,
+    "shares": 0,
+    "saves": 0,
+    "watch_time_minutes": 0,
+    "retention_rate": 0,
+    "followers_gained": 0,
+    "engagement_rate": 0,
+    "viral_score": 0,
+    "like_ratio": 0,
+    "comment_ratio": 0,
+    "share_ratio": 0,
+    "save_ratio": 0,
+    "follower_conversion_rate": 0
+  },
+  "duplicate_posts": 0,
+  "duplicate_comments": 0
+}
