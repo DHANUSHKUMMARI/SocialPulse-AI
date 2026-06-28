@@ -8,6 +8,7 @@ from social_pulse_ai.etl.stages.feature_engineering import FeatureEngineeringSta
 from social_pulse_ai.warehouse.loader import WarehouseLoaderStage
 from social_pulse_ai.etl.context import PipelineContext
 
+
 @pytest.mark.integration
 @pytest.mark.postgres
 def test_indexes_exist(engine, sample_posts_df, get_inspector):

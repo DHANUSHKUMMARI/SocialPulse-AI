@@ -1,11 +1,12 @@
 import pandas as pd
-import numpy as np
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.impute import SimpleImputer
 from typing import List, Dict, Any
 
 
-def fill_missing(df: pd.DataFrame, numeric_cols: List[str], categorical_cols: List[str]) -> pd.DataFrame:
+def fill_missing(
+    df: pd.DataFrame, numeric_cols: List[str], categorical_cols: List[str]
+) -> pd.DataFrame:
     """Fill missing values:
     - Numeric columns: median
     - Categorical columns: most frequent (mode)
@@ -17,7 +18,9 @@ def fill_missing(df: pd.DataFrame, numeric_cols: List[str], categorical_cols: Li
         df_filled[numeric_cols] = num_imputer.fit_transform(df_filled[numeric_cols])
     if categorical_cols:
         cat_imputer = SimpleImputer(strategy="most_frequent")
-        df_filled[categorical_cols] = cat_imputer.fit_transform(df_filled[categorical_cols])
+        df_filled[categorical_cols] = cat_imputer.fit_transform(
+            df_filled[categorical_cols]
+        )
     return df_filled
 
 
@@ -89,3 +92,20 @@ def prepare(raw: Dict[str, Any], config: Dict[str, List[str]]) -> pd.DataFrame:
     # Step 5: Normalize numeric columns
     df = normalize(df, numeric)
     return df
+
+# Compatibility wrappers expected by feature_store package
+def transform_features(raw: Dict[str, Any], config: Dict[str, List[str]]) -> pd.DataFrame:
+    """Alias for ``prepare`` to maintain backward compatibility.
+
+    Args:
+        raw: Raw feature dictionary.
+        config: Configuration dict specifying column groups.
+    """
+    return prepare(raw, config)
+
+def prepare_features(raw: Dict[str, Any], config: Dict[str, List[str]]) -> pd.DataFrame:
+    """Alias for ``prepare`` – kept for explicit naming.
+
+    This mirrors the historic ``prepare_features`` name.
+    """
+    return prepare(raw, config)

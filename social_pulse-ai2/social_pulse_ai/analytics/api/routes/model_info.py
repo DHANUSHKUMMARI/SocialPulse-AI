@@ -8,7 +8,7 @@ router = APIRouter(tags=["ModelInfo"], prefix="")
 
 @router.get("/model-info")
 async def model_info(_: str = Depends(get_current_user)):
-    
+
     # Load model and metadata (cached)
     _, meta = ModelLoader.load()
     if not meta.loaded:

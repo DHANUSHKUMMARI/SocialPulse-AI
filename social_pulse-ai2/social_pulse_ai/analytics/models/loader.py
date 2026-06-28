@@ -66,13 +66,18 @@ class ModelLoader:
         """
         _, meta = self.__class__.load()
         from dataclasses import asdict
+
         meta_dict = asdict(meta)
         # Map dataclass fields to test-expected keys
         result = {
             "model_name": meta_dict.get("name"),
             "model_version": meta_dict.get("version"),
             "framework": meta_dict.get("framework"),
-            "training_timestamp": meta_dict.get("trained_at").isoformat() if meta_dict.get("trained_at") else None,
+            "training_timestamp": (
+                meta_dict.get("trained_at").isoformat()
+                if meta_dict.get("trained_at")
+                else None
+            ),
             # include other fields for potential future use
             "feature_columns": meta_dict.get("feature_columns"),
             "loaded": meta_dict.get("loaded"),

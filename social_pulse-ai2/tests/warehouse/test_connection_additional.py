@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy import text
 from social_pulse_ai.warehouse import connection
 
+
 def test_get_session_context_manager(monkeypatch):
     """Ensure get_session can be used as a context manager and returns a session bound to the engine."""
     # Ensure no env vars interfere
@@ -18,6 +19,7 @@ def test_get_session_context_manager(monkeypatch):
         assert session.bind is engine
         # Simple query should succeed (no tables yet, just check connection)
         session.execute(text("SELECT 1"))
+
 
 def test_unsupported_driver_raises(monkeypatch):
     """Setting an unsupported driver (e.g., MySQL) should raise an Exception."""

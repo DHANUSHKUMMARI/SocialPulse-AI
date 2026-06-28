@@ -35,12 +35,16 @@ class MetricCalculator:
         # Ensure columns exist, default to 0 if missing
         views = df["views"] if "views" in df.columns else pd.Series(0, index=df.index)
         likes = df["likes"] if "likes" in df.columns else pd.Series(0, index=df.index)
-        comments = df["comments"] if "comments" in df.columns else pd.Series(0, index=df.index)
-        shares = df["shares"] if "shares" in df.columns else pd.Series(0, index=df.index)
+        comments = (
+            df["comments"] if "comments" in df.columns else pd.Series(0, index=df.index)
+        )
+        shares = (
+            df["shares"] if "shares" in df.columns else pd.Series(0, index=df.index)
+        )
         saves = df["saves"] if "saves" in df.columns else pd.Series(0, index=df.index)
-        
+
         total_interactions = likes + comments + shares + saves
-        
+
         # Handle zero views to avoid DivisionByZero
         er = np.where(views > 0, (total_interactions / views) * 100.0, 0.0)
         return pd.Series(er, index=df.index, dtype=float)
@@ -51,7 +55,7 @@ class MetricCalculator:
 
         Formula:
             0.35 * norm_shares + 0.25 * norm_saves + 0.15 * norm_comments + 0.15 * retention_rate + 0.10 * norm_likes
-            
+
         Where norm_X represents min-max normalized metrics (relative to their platform).
 
         Args:
@@ -78,15 +82,19 @@ class MetricCalculator:
                 p_sub = series[mask]
                 p_min = p_sub.min()
                 p_max = p_sub.max()
-                
+
                 if p_max > p_min:
                     normalized[mask] = (p_sub - p_min) / (p_max - p_min)
                 else:
                     normalized[mask] = 0.0
             return normalized
 
-        platforms = df["platform"] if "platform" in df.columns else pd.Series("youtube", index=df.index)
-        
+        platforms = (
+            df["platform"]
+            if "platform" in df.columns
+            else pd.Series("youtube", index=df.index)
+        )
+
         # Normalize raw interaction metrics by platform to ensure fairness across platforms
         norm_shares = normalize_by_platform(shares, platforms)
         norm_saves = normalize_by_platform(saves, platforms)
@@ -96,11 +104,11 @@ class MetricCalculator:
         # Apply weights
         # Weight distribution: Shares (35%), Saves (25%), Comments (15%), Retention (15%), Likes (10%)
         raw_score = (
-            0.35 * norm_shares + 
-            0.25 * norm_saves + 
-            0.15 * norm_comments + 
-            0.15 * retention + 
-            0.10 * norm_likes
+            0.35 * norm_shares
+            + 0.25 * norm_saves
+            + 0.15 * norm_comments
+            + 0.15 * retention
+            + 0.10 * norm_likes
         )
 
         # Map to 0-100 scale
@@ -143,9 +151,7 @@ class MetricCalculator:
 
         # Growth Efficiency: Followers Gained per 1,000 Views
         df_out["growth_efficiency_score"] = np.where(
-            views > 0,
-            (followers / views) * 1000.0,
-            0.0
+            views > 0, (followers / views) * 1000.0, 0.0
         )
         return df_out
 
@@ -161,18 +167,18 @@ class MetricCalculator:
         """
         if df.empty:
             return df
-            
+
         df_enriched = df.copy()
-        
+
         # 1. Compute engagement rate
         df_enriched["engagement_rate"] = cls.calculate_engagement_rate(df_enriched)
-        
+
         # 2. Compute virality score
         df_enriched["viral_score"] = cls.calculate_viral_score(df_enriched)
-        
+
         # 3. Add ROI indicators (growth efficiency)
         df_enriched = cls.calculate_roi_metrics(df_enriched)
-        
+
         logger.info(f"Derived analytics calculated for {len(df_enriched)} records.")
         return df_enriched
 
@@ -188,16 +194,20 @@ class MetricCalculator:
         """
         if df.empty:
             return pd.DataFrame()
-            
-        summary = df.groupby("topic").agg(
-            total_posts=("post_id", "count"),
-            total_views=("views", "sum"),
-            avg_views=("views", "mean"),
-            avg_engagement_rate=("engagement_rate", "mean"),
-            avg_viral_score=("viral_score", "mean"),
-            followers_gained=("followers_gained", "sum")
-        ).reset_index()
-        
+
+        summary = (
+            df.groupby("topic")
+            .agg(
+                total_posts=("post_id", "count"),
+                total_views=("views", "sum"),
+                avg_views=("views", "mean"),
+                avg_engagement_rate=("engagement_rate", "mean"),
+                avg_viral_score=("viral_score", "mean"),
+                followers_gained=("followers_gained", "sum"),
+            )
+            .reset_index()
+        )
+
         return summary.sort_values(by="avg_engagement_rate", ascending=False)
 
     @staticmethod
@@ -212,18 +222,26 @@ class MetricCalculator:
         """
         if df.empty:
             return pd.DataFrame()
-            
+
         pivot = df.pivot_table(
-            values="engagement_rate", 
-            index="posting_day_of_week", 
-            columns="posting_hour", 
-            aggfunc="mean"
+            values="engagement_rate",
+            index="posting_day_of_week",
+            columns="posting_hour",
+            aggfunc="mean",
         ).fillna(0.0)
-        
+
         # Order days of week logically
-        day_order = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+        day_order = [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+        ]
         existing_days = [day for day in day_order if day in pivot.index]
         if existing_days:
             pivot = pivot.reindex(existing_days)
-            
+
         return pivot

@@ -1,10 +1,10 @@
-import pytest
 import pandas as pd
 from sqlalchemy.exc import OperationalError
 from unittest.mock import MagicMock, patch
 
 from social_pulse_ai.warehouse.loader import WarehouseLoaderStage, StageStatus
 from social_pulse_ai.etl.context import PipelineContext
+
 
 class DummyContext(PipelineContext):
     def __init__(self):
@@ -15,6 +15,7 @@ class DummyContext(PipelineContext):
         self.logger = MagicMock()
         self.metadata = {}
         self.metrics = {}
+
 
 def test_loader_success(monkeypatch):
     """Loader should run successfully and record metrics."""
@@ -51,10 +52,13 @@ def test_loader_success(monkeypatch):
 
     # Verify that metrics were recorded
     assert "warehouse_loader" in result_context.metadata
-    loader_metrics = result_context.metadata["warehouse_loader"].metadata["loader_metrics"]
+    loader_metrics = result_context.metadata["warehouse_loader"].metadata[
+        "loader_metrics"
+    ]
     assert loader_metrics["rows_inserted"] == 0
     assert loader_metrics["fact_rows_loaded"] == 1
     assert result_context.metrics[loader.name]["status"] == StageStatus.SUCCESS.value
+
 
 def test_loader_retry(monkeypatch):
     """Loader should retry on a transient OperationalError and succeed."""
@@ -91,23 +95,31 @@ def test_loader_retry(monkeypatch):
         class FakeSession:
             def __init__(self):
                 pass
+
             def begin(self):
                 if call_count["attempt"] == 0:
                     call_count["attempt"] += 1
                     raise OperationalError("temporary", None, None)
                 return self
+
             def __enter__(self):
                 return self
+
             def __exit__(self, exc_type, exc, tb):
                 return False
+
             def close(self):
                 pass
+
             def rollback(self):
                 pass
+
         return FakeSession()
 
     # Patch SessionLocal used in loader.run
-    with patch("social_pulse_ai.warehouse.loader.SessionLocal", side_effect=fake_session_local):
+    with patch(
+        "social_pulse_ai.warehouse.loader.SessionLocal", side_effect=fake_session_local
+    ):
         result_context = loader.run(context)
 
     # Ensure that a retry was recorded

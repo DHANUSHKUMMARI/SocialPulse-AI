@@ -34,19 +34,23 @@ try:
         logger.info("Using SQLite database configuration.")
         engine = create_engine(
             settings.db.url,
-            connect_args={"check_same_thread": False}  # Needed for SQLite multi-threading
+            connect_args={
+                "check_same_thread": False
+            },  # Needed for SQLite multi-threading
         )
     else:
-        logger.info(f"Connecting to PostgreSQL at {settings.db.host}:{settings.db.port}")
+        logger.info(
+            f"Connecting to PostgreSQL at {settings.db.host}:{settings.db.port}"
+        )
         engine = create_engine(
             settings.db.url,
             pool_size=settings.db.pool_size,
             max_overflow=settings.db.max_overflow,
-            pool_pre_ping=True,       # Verifies connections before using them
-            pool_recycle=3600,        # Recycle connections older than 1 hour
-            connect_args={"connect_timeout": 10}
+            pool_pre_ping=True,  # Verifies connections before using them
+            pool_recycle=3600,  # Recycle connections older than 1 hour
+            connect_args={"connect_timeout": 10},
         )
-    
+
     SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 except Exception as e:
     logger.error(f"Failed to create SQLAlchemy engine: {e}")
@@ -59,7 +63,7 @@ def get_db() -> Generator[Session, None, None]:
 
     Yields:
         Session: Active SQLAlchemy session.
-        
+
     Rolls back automatically on exception and always closes the session.
     """
     db = SessionLocal()
@@ -119,7 +123,9 @@ class DatabaseManager:
         try:
             db.bulk_insert_mappings(model_class, data)
             db.commit()
-            logger.debug(f"Bulk inserted {len(data)} records into {model_class.__tablename__}")
+            logger.debug(
+                f"Bulk inserted {len(data)} records into {model_class.__tablename__}"
+            )
             return len(data)
         except SQLAlchemyError as e:
             db.rollback()
@@ -127,7 +133,9 @@ class DatabaseManager:
             raise
 
     @staticmethod
-    def upsert_dataframe(db: Session, model_class, df: pd.DataFrame, index_elements: list[str]) -> int:
+    def upsert_dataframe(
+        db: Session, model_class, df: pd.DataFrame, index_elements: list[str]
+    ) -> int:
         """Upsert a pandas DataFrame into a PostgreSQL table.
 
         Falls back to a row-by-row update for SQLite.
@@ -149,53 +157,66 @@ class DatabaseManager:
         # Replace NaN with None for database compatibility
         cleaned_records = []
         for record in records:
-            cleaned_records.append({k: (None if pd.isna(v) else v) for k, v in record.items()})
+            cleaned_records.append(
+                {k: (None if pd.isna(v) else v) for k, v in record.items()}
+            )
 
         # Check if database is SQLite or PostgreSQL
         is_sqlite = db.bind.dialect.name == "sqlite"
 
         if is_sqlite:
-            return DatabaseManager._upsert_sqlite(db, model_class, cleaned_records, index_elements)
+            return DatabaseManager._upsert_sqlite(
+                db, model_class, cleaned_records, index_elements
+            )
         else:
-            return DatabaseManager._upsert_postgresql(db, model_class, cleaned_records, index_elements)
+            return DatabaseManager._upsert_postgresql(
+                db, model_class, cleaned_records, index_elements
+            )
 
     @staticmethod
-    def _upsert_postgresql(db: Session, model_class, records: list[dict], index_elements: list[str]) -> int:
+    def _upsert_postgresql(
+        db: Session, model_class, records: list[dict], index_elements: list[str]
+    ) -> int:
         """PostgreSQL-specific high-performance upsert using ON CONFLICT DO UPDATE."""
         try:
             table = model_class.__table__
             inserted_count = 0
-            
+
             # Batch upserts in chunks of 1000
             chunk_size = 1000
             for i in range(0, len(records), chunk_size):
-                chunk = records[i:i + chunk_size]
+                chunk = records[i : i + chunk_size]
                 stmt = pg_insert(table).values(chunk)
-                
+
                 # Build update dict for all columns except conflict keys
                 update_dict = {
                     col.name: stmt.excluded[col.name]
                     for col in table.columns
                     if col.name not in index_elements and not col.primary_key
                 }
-                
+
                 upsert_stmt = stmt.on_conflict_do_update(
-                    index_elements=index_elements,
-                    set_=update_dict
+                    index_elements=index_elements, set_=update_dict
                 )
                 db.execute(upsert_stmt)
                 inserted_count += len(chunk)
-                
+
             db.commit()
-            logger.info(f"Upserted {inserted_count} records into PostgreSQL table {model_class.__tablename__}")
+            logger.info(
+                f"Upserted {inserted_count} records into PostgreSQL table {model_class.__tablename__}"
+            )
             return inserted_count
         except SQLAlchemyError as e:
             db.rollback()
-            logger.error(f"PostgreSQL upsert failed for {model_class.__tablename__}: {e}")
+            logger.error(
+                f"PostgreSQL upsert failed for {model_class.__tablename__}: {e}"
+            )
             raise
 
     @staticmethod
-    def _upsert_sqlite(db: Session, model_class, records: list[dict], index_elements: list[str]) -> int:
+    def _upsert_sqlite(
+        db: Session, model_class, records: list[dict], index_elements: list[str]
+    ) -> int:
         """SQLite-compatible upsert (row-by-row or INSERT OR REPLACE)."""
         try:
             inserted_count = 0
@@ -204,7 +225,7 @@ class DatabaseManager:
                 query = db.query(model_class)
                 for key in index_elements:
                     query = query.filter(getattr(model_class, key) == record[key])
-                
+
                 existing = query.first()
                 if existing:
                     # Update existing fields
@@ -216,9 +237,11 @@ class DatabaseManager:
                     new_obj = model_class(**record)
                     db.add(new_obj)
                 inserted_count += 1
-                
+
             db.commit()
-            logger.info(f"Upserted {inserted_count} records into SQLite table {model_class.__tablename__}")
+            logger.info(
+                f"Upserted {inserted_count} records into SQLite table {model_class.__tablename__}"
+            )
             return inserted_count
         except SQLAlchemyError as e:
             db.rollback()

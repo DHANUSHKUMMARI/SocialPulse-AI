@@ -50,7 +50,9 @@ class PredictionService:
                 feature_vals = [request.features[c] for c in expected_features]
                 pred = self.model.predict([feature_vals])[0]
                 if hasattr(self.model, "predict_proba"):
-                    confidence = float(self.model.predict_proba([feature_vals])[0].max())
+                    confidence = float(
+                        self.model.predict_proba([feature_vals])[0].max()
+                    )
                 else:
                     confidence = 1.0
                 prediction = float(pred)
@@ -63,9 +65,7 @@ class PredictionService:
         reaction = (
             "positive"
             if prediction >= 0.66
-            else "negative"
-            if prediction <= 0.33
-            else "neutral"
+            else "negative" if prediction <= 0.33 else "neutral"
         )
         request_id = uuid4()
         # Log the prediction event
@@ -92,7 +92,6 @@ class PredictionService:
             reaction=reaction,
             request_id=request_id,
         )
-
 
     async def predict(self, request: PredictRequest) -> PredictResponse:
         return await self._run_prediction(request)

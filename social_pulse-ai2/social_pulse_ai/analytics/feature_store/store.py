@@ -3,7 +3,6 @@ from typing import List, Dict, Any
 
 from .repository import FeatureRepository
 from .validators import (
-    ValidationError,
     validate_missing,
     validate_types,
     validate_nan,
@@ -33,12 +32,17 @@ class FeatureStore:
     # ---------------------------------------------------------------------
     # Validation helpers
     # ---------------------------------------------------------------------
-    def validate(self, feature: Dict[str, Any], *, required: List[str] = None,
-                 schema: Dict[str, type] = None,
-                 numeric_keys: List[str] = None,
-                 string_keys: List[str] = None,
-                 ranges: Dict[str, tuple] = None,
-                 allowed_columns: List[str] = None) -> None:
+    def validate(
+        self,
+        feature: Dict[str, Any],
+        *,
+        required: List[str] = None,
+        schema: Dict[str, type] = None,
+        numeric_keys: List[str] = None,
+        string_keys: List[str] = None,
+        ranges: Dict[str, tuple] = None,
+        allowed_columns: List[str] = None,
+    ) -> None:
         """Run the full validation pipeline.
 
         Parameters are optional – only the checks for which data is provided will be executed.
@@ -62,7 +66,9 @@ class FeatureStore:
     # ---------------------------------------------------------------------
     # Transformation helper
     # ---------------------------------------------------------------------
-    def prepare(self, feature: Dict[str, Any], config: Dict[str, List[str]]) -> Dict[str, Any]:
+    def prepare(
+        self, feature: Dict[str, Any], config: Dict[str, List[str]]
+    ) -> Dict[str, Any]:
         """Apply the transformer pipeline and return a JSON‑serialisable dict.
 
         ``config`` must contain ``numeric``, ``categorical`` and ``timestamp`` lists.
@@ -74,9 +80,14 @@ class FeatureStore:
     # ---------------------------------------------------------------------
     # CRUD operations
     # ---------------------------------------------------------------------
-    def store(self, canonical_id: str, feature: Dict[str, Any], *,
-              validation_kwargs: Dict[str, Any] = None,
-              transform_config: Dict[str, List[str]] = None) -> str:
+    def store(
+        self,
+        canonical_id: str,
+        feature: Dict[str, Any],
+        *,
+        validation_kwargs: Dict[str, Any] = None,
+        transform_config: Dict[str, List[str]] = None,
+    ) -> str:
         """Validate, transform and persist a new feature record.
 
         Returns the ``canonical_id`` used for storage.
@@ -96,9 +107,14 @@ class FeatureStore:
     def get(self, canonical_id: str) -> Dict[str, Any]:
         return self.repo.load(canonical_id)
 
-    def update(self, canonical_id: str, feature: Dict[str, Any], *,
-               validation_kwargs: Dict[str, Any] = None,
-               transform_config: Dict[str, List[str]] = None) -> None:
+    def update(
+        self,
+        canonical_id: str,
+        feature: Dict[str, Any],
+        *,
+        validation_kwargs: Dict[str, Any] = None,
+        transform_config: Dict[str, List[str]] = None,
+    ) -> None:
         if validation_kwargs is None:
             validation_kwargs = {}
         if transform_config is None:

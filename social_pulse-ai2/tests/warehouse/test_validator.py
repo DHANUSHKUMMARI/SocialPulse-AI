@@ -15,6 +15,7 @@ from social_pulse_ai.warehouse.models import (
 )
 from social_pulse_ai.warehouse.validator import WarehouseValidator
 
+
 @pytest.fixture(scope="function")
 def session():
     # In‑memory SQLite database for fast isolated tests
@@ -32,12 +33,14 @@ def session():
     yield sess
     sess.close()
 
+
 def _create_run(sess, run_id="run-123"):
     # Minimal ETLRun record – validator only cares about the run_id
     run = ETLRun(run_id=run_id, pipeline_version="v1", dataset_version="d1")
     sess.add(run)
     sess.flush()
     return run_id
+
 
 def test_validate_success(session):
     run_id = _create_run(session)
@@ -71,13 +74,16 @@ def test_validate_success(session):
     result = validator.validate(session, run_id, expected_skip_counts={})
     assert result["status"] == "SUCCESS"
 
+
 def test_duplicate_canonical_id(session):
     run_id = _create_run(session)
     # Staging rows – two distinct canonical IDs
-    session.add_all([
-        StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
-        StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
-    ])
+    session.add_all(
+        [
+            StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
+            StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
+        ]
+    )
     session.flush()
     # Insert duplicate canonical_id in FactPost – should raise
     fact1 = FactPost(
@@ -109,6 +115,7 @@ def test_duplicate_canonical_id(session):
     result = validator.validate(session, run_id, expected_skip_counts={})
     assert result["status"] == "SUCCESS"
 
+
 def test_missing_fk(session):
     run_id = _create_run(session)
     # One staging row – the fact will reference it
@@ -132,6 +139,7 @@ def test_missing_fk(session):
     validator = WarehouseValidator()
     result = validator.validate(session, run_id, expected_skip_counts={})
     assert result["status"] == "SUCCESS"
+
 
 def test_fact_gt_staging(session):
     run_id = _create_run(session)
@@ -164,14 +172,17 @@ def test_fact_gt_staging(session):
         validator.validate(session, run_id, expected_skip_counts={})
     assert "fact rows" in str(exc.value) and "exceed staging rows" in str(exc.value)
 
+
 def test_expected_skip_success(session):
     run_id = _create_run(session)
     # Three staging rows – we will insert two facts, expecting one skip
-    session.add_all([
-        StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
-        StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
-        StagingPost(run_id=run_id, canonical_id="c3", platform="p3"),
-    ])
+    session.add_all(
+        [
+            StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
+            StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
+            StagingPost(run_id=run_id, canonical_id="c3", platform="p3"),
+        ]
+    )
     session.flush()
     # Two fact rows – one row is intentionally missing (skip)
     fact1 = FactPost(
@@ -195,18 +206,23 @@ def test_expected_skip_success(session):
     session.add_all([fact1, fact2])
     session.commit()
     validator = WarehouseValidator()
-    result = validator.validate(session, run_id, expected_skip_counts={"missing_dimension": 1})
+    result = validator.validate(
+        session, run_id, expected_skip_counts={"missing_dimension": 1}
+    )
     assert result["status"] == "SUCCESS_WITH_WARNINGS"
     assert result["rows_skipped"] == 1
+
 
 def test_unexpected_skip_failure(session):
     run_id = _create_run(session)
     # Three staging rows – we will insert only one fact, expecting two skips but declare only one
-    session.add_all([
-        StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
-        StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
-        StagingPost(run_id=run_id, canonical_id="c3", platform="p3"),
-    ])
+    session.add_all(
+        [
+            StagingPost(run_id=run_id, canonical_id="c1", platform="p1"),
+            StagingPost(run_id=run_id, canonical_id="c2", platform="p2"),
+            StagingPost(run_id=run_id, canonical_id="c3", platform="p3"),
+        ]
+    )
     session.flush()
     fact = FactPost(
         run_id=run_id,
@@ -221,8 +237,11 @@ def test_unexpected_skip_failure(session):
     session.commit()
     validator = WarehouseValidator()
     with pytest.raises(RuntimeError) as exc:
-        validator.validate(session, run_id, expected_skip_counts={"missing_dimension": 1})
+        validator.validate(
+            session, run_id, expected_skip_counts={"missing_dimension": 1}
+        )
     assert "expected 1 skipped rows but observed 2" in str(exc.value)
+
 
 def test_zero_rows(session):
     run_id = _create_run(session)

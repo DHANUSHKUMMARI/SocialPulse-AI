@@ -1,6 +1,6 @@
 import pytest
-import sqlalchemy
 from sqlalchemy import inspect
+
 
 # Fixture to provide a fresh in‑memory SQLite engine for each test
 @pytest.fixture(scope="function")
@@ -11,6 +11,7 @@ def engine(monkeypatch):
     """
     monkeypatch.setenv("WAREHOUSE_URL", "sqlite:///:memory:")
     from social_pulse_ai.warehouse import connection as conn_mod
+
     conn_mod._engine_cache.clear()
     return conn_mod.get_engine()
 
@@ -21,6 +22,7 @@ def test_schema_tables_created(engine):
     Table objects are correctly configured.
     """
     from social_pulse_ai.warehouse import schema
+
     # Create tables
     schema.metadata.create_all(engine)
 
@@ -63,6 +65,7 @@ def test_schema_drop_all(engine):
     This ensures ``metadata.drop_all`` works without raising errors.
     """
     from social_pulse_ai.warehouse import schema
+
     schema.metadata.create_all(engine)
     schema.metadata.drop_all(engine)
     insp = inspect(engine)

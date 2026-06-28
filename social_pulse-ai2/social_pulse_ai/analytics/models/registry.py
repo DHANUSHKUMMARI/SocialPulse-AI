@@ -82,7 +82,11 @@ class ModelRegistry:
         if not model_path.is_absolute():
             model_path = (self.base_dir / model_path).resolve()
         # Remove any existing entry with same name+version.
-        self._entries = [e for e in self._entries if not (e["name"] == name and e["version"] == version)]
+        self._entries = [
+            e
+            for e in self._entries
+            if not (e["name"] == name and e["version"] == version)
+        ]
         entry: Dict[str, Any] = {
             "name": name,
             "version": version,
@@ -135,6 +139,7 @@ class ModelRegistry:
         with active_path.open("r", encoding="utf-8") as f:
             return json.load(f)
 
+
 """Filesystem‑based model registry.
 
 The registry stores metadata about available models in a JSON file
@@ -152,11 +157,7 @@ Typical usage::
     model_path = registry.load_model(name="social_classifier", version="1.0.0")
 """
 
-import json
-from pathlib import Path
 from typing import Any, Dict, List, Optional
-
-from ..config import get_settings
 
 
 class ModelRegistry:
@@ -229,7 +230,11 @@ class ModelRegistry:
         if not model_path.is_absolute():
             model_path = (self.base_dir / model_path).resolve()
         # Remove any existing entry with same name+version.
-        self._entries = [e for e in self._entries if not (e["name"] == name and e["version"] == version)]
+        self._entries = [
+            e
+            for e in self._entries
+            if not (e["name"] == name and e["version"] == version)
+        ]
         entry: Dict[str, Any] = {
             "name": name,
             "version": version,
@@ -288,4 +293,3 @@ class ModelRegistry:
         Returns the currently active model's name and version.
         """
         return self.get_active_model()
-

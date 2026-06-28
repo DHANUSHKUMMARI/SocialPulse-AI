@@ -5,6 +5,7 @@ from typing import List, Dict, Any
 
 from ..config import Settings
 
+
 class FeatureRepository:
     """SQLite repository for feature storage.
 
@@ -48,8 +49,7 @@ class FeatureRepository:
         Raises KeyError if not found.
         """
         cursor = self.conn.execute(
-            "SELECT data FROM feature_store WHERE canonical_id = ?;",
-            (canonical_id,)
+            "SELECT data FROM feature_store WHERE canonical_id = ?;", (canonical_id,)
         )
         row = cursor.fetchone()
         if row is None:
@@ -79,8 +79,7 @@ class FeatureRepository:
 
     def exists(self, canonical_id: str) -> bool:
         cursor = self.conn.execute(
-            "SELECT 1 FROM feature_store WHERE canonical_id = ?;",
-            (canonical_id,)
+            "SELECT 1 FROM feature_store WHERE canonical_id = ?;", (canonical_id,)
         )
         return cursor.fetchone() is not None
 

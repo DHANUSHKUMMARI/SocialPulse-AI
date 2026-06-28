@@ -93,9 +93,7 @@ def upsert_content_types(session: Session, types: List[str]) -> Dict[str, int]:
     )
 
 
-def upsert_dates(
-    session: Session, dates: List[date]
-) -> Dict[date, int]:
+def upsert_dates(session: Session, dates: List[date]) -> Dict[date, int]:
     """Upsert ``DimDate`` rows and return ``date → date_key`` mapping."""
     return _upsert_dimension(session, DimDate, DimDate.date, dates)
 

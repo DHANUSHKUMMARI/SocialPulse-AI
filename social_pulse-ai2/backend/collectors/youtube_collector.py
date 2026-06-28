@@ -10,11 +10,8 @@ Business Purpose:
     identify top-performing content patterns.
 """
 
-import uuid
 import logging
 from social_pulse_ai.services.synthetic_data_generator import SyntheticDataGenerator
-from datetime import datetime, timedelta
-import numpy as np
 import pandas as pd
 import requests
 from typing import Any
@@ -32,7 +29,7 @@ class YouTubeCollector(BaseCollector):
         super().__init__(platform="youtube", mock_mode=mock_mode)
         self.api_key = settings.youtube.api_key
         self.channel_id = settings.youtube.channel_id
-        
+
         # If API keys are missing, force mock mode
         if not self.api_key or not self.channel_id:
             logger.info("YouTube API credentials missing. Running in MOCK/DEMO mode.")
@@ -54,7 +51,9 @@ class YouTubeCollector(BaseCollector):
 
     def _collect_mock(self, limit: int) -> list[dict[str, Any]]:
         """Generate realistic mock YouTube data using the central synthetic data generator."""
-        logger.info(f"Generating {limit} mock YouTube videos via SyntheticDataGenerator...")
+        logger.info(
+            f"Generating {limit} mock YouTube videos via SyntheticDataGenerator..."
+        )
         generator = SyntheticDataGenerator()
         youtube_posts = []
         # Keep generating until we have enough YouTube posts
@@ -92,112 +91,118 @@ class YouTubeCollector(BaseCollector):
     def _collect_api(self, limit: int) -> list[dict[str, Any]]:
         """Call real YouTube Data API v3 to fetch upload video statistics."""
         logger.info(f"Calling YouTube API for channel: {self.channel_id}...")
-        
+
         # 1. Fetch channel's uploads playlist ID
         channel_url = "https://www.googleapis.com/youtube/v3/channels"
-        params = {
-            "part": "contentDetails",
-            "id": self.channel_id,
-            "key": self.api_key
-        }
-        
+        params = {"part": "contentDetails", "id": self.channel_id, "key": self.api_key}
+
         response = self._retry_request(requests.get, channel_url, params=params)
         response.raise_for_status()
         data = response.json()
-        
+
         if not data.get("items"):
             logger.error("No channel found for the provided channel ID.")
             return []
-            
-        uploads_playlist_id = data["items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
-        
+
+        uploads_playlist_id = data["items"][0]["contentDetails"]["relatedPlaylists"][
+            "uploads"
+        ]
+
         # 2. Get videos in uploads playlist
         playlist_url = "https://www.googleapis.com/youtube/v3/playlistItems"
         video_ids = []
         next_page_token = None
-        
+
         while len(video_ids) < limit:
             playlist_params = {
                 "part": "contentDetails,snippet",
                 "playlistId": uploads_playlist_id,
                 "maxResults": min(50, limit - len(video_ids)),
                 "key": self.api_key,
-                "pageToken": next_page_token
+                "pageToken": next_page_token,
             }
-            res = self._retry_request(requests.get, playlist_url, params=playlist_params)
+            res = self._retry_request(
+                requests.get, playlist_url, params=playlist_params
+            )
             res.raise_for_status()
             res_data = res.json()
-            
+
             items = res_data.get("items", [])
             if not items:
                 break
-                
+
             for item in items:
                 video_ids.append(item["contentDetails"]["videoId"])
-                
+
             next_page_token = res_data.get("nextPageToken")
             if not next_page_token:
                 break
-                
+
         # 3. Get detailed stats for all videos
         if not video_ids:
             return []
-            
+
         videos_url = "https://www.googleapis.com/youtube/v3/videos"
         raw_videos = []
-        
+
         # Batch requests in chunks of 50
         for i in range(0, len(video_ids), 50):
-            batch_ids = video_ids[i:i+50]
+            batch_ids = video_ids[i : i + 50]
             video_params = {
                 "part": "snippet,statistics,contentDetails",
                 "id": ",".join(batch_ids),
-                "key": self.api_key
+                "key": self.api_key,
             }
             res = self._retry_request(requests.get, videos_url, params=video_params)
             res.raise_for_status()
             res_data = res.json()
             raw_videos.extend(res_data.get("items", []))
-            
+
         # Transform raw API response to matches
         formatted_raw = []
         for item in raw_videos:
             snippet = item.get("snippet", {})
             stats = item.get("statistics", {})
             details = item.get("contentDetails", {})
-            
+
             # Map YT duration (e.g. PT5M30S) to minutes
             duration_str = details.get("duration", "PT0S")
             watch_time_minutes = self._parse_duration_to_minutes(duration_str)
-            
+
             # Identify content type by duration (under 60 seconds = Short)
             content_type = "short" if watch_time_minutes <= 1.0 else "video"
-            
+
             # Gather statistics safely
             views = int(stats.get("viewCount", 0))
             likes = int(stats.get("likeCount", 0))
             comments = int(stats.get("commentCount", 0))
-            
-            formatted_raw.append({
-                "post_id": f"YT_{item.get('id')}",
-                "platform": "youtube",
-                "topic": "Uncategorized",  # Standard default, categorized in NLP
-                "content_type": content_type,
-                "posted_at": snippet.get("publishedAt"),
-                "title": snippet.get("title"),
-                "url": f"https://youtube.com/watch?v={item.get('id')}",
-                "views": views,
-                "likes": likes,
-                "comments": comments,
-                "shares": 0,  # YouTube API does not return share count publicly
-                "saves": 0,
-                "watch_time_minutes": watch_time_minutes * views * 0.45,  # Estimated total watch time
-                "retention_rate": 0.45,  # Estimated baseline retention
-                "followers_gained": int(views * 0.002),  # Estimated follower gain
-                "caption_length": len(snippet.get("description", "")),
-                "hashtags": ",".join([f"#{t}" for t in snippet.get("tags", [])[:5]])
-            })
-            
+
+            formatted_raw.append(
+                {
+                    "post_id": f"YT_{item.get('id')}",
+                    "platform": "youtube",
+                    "topic": "Uncategorized",  # Standard default, categorized in NLP
+                    "content_type": content_type,
+                    "posted_at": snippet.get("publishedAt"),
+                    "title": snippet.get("title"),
+                    "url": f"https://youtube.com/watch?v={item.get('id')}",
+                    "views": views,
+                    "likes": likes,
+                    "comments": comments,
+                    "shares": 0,  # YouTube API does not return share count publicly
+                    "saves": 0,
+                    "watch_time_minutes": watch_time_minutes
+                    * views
+                    * 0.45,  # Estimated total watch time
+                    "retention_rate": 0.45,  # Estimated baseline retention
+                    "followers_gained": int(views * 0.002),  # Estimated follower gain
+                    "caption_length": len(snippet.get("description", "")),
+                    "hashtags": ",".join(
+                        [f"#{t}" for t in snippet.get("tags", [])[:5]]
+                    ),
+                }
+            )
+
         return formatted_raw
 
     def normalize(self, raw_data: list[dict[str, Any]]) -> pd.DataFrame:
@@ -208,18 +213,26 @@ class YouTubeCollector(BaseCollector):
 
     def validate(self, df: pd.DataFrame) -> bool:
         """Lightweight check to verify schema compatibility of collector output."""
-        required_cols = ["post_id", "platform", "views", "likes", "comments", "posted_at"]
+        required_cols = [
+            "post_id",
+            "platform",
+            "views",
+            "likes",
+            "comments",
+            "posted_at",
+        ]
         return all(col in df.columns for col in required_cols)
 
     def _parse_duration_to_minutes(self, duration_str: str) -> float:
         """Parse ISO 8601 duration (e.g., PT1H2M10S) to minutes."""
         import re
+
         hours = re.search(r"(\d+)H", duration_str)
         minutes = re.search(r"(\d+)M", duration_str)
         seconds = re.search(r"(\d+)S", duration_str)
-        
+
         h = int(hours.group(1)) if hours else 0
         m = int(minutes.group(1)) if minutes else 0
         s = int(seconds.group(1)) if seconds else 0
-        
+
         return float((h * 60) + m + (s / 60.0))

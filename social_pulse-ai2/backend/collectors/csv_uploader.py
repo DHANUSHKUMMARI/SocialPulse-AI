@@ -11,11 +11,10 @@ Business Purpose:
     for users who don't have developer API access.
 """
 
-import os
 import logging
 from pathlib import Path
 import pandas as pd
-from typing import Optional, Union, Tuple
+from typing import Optional, Union
 
 from backend.config import settings
 
@@ -34,7 +33,9 @@ class CSVUploader:
         self.upload_dir = Path(upload_dir or settings.app.upload_dir)
         self.upload_dir.mkdir(parents=True, exist_ok=True)
 
-    def process_upload(self, file_path: Union[str, Path], platform: Optional[str] = None) -> pd.DataFrame:
+    def process_upload(
+        self, file_path: Union[str, Path], platform: Optional[str] = None
+    ) -> pd.DataFrame:
         """Parse, clean, and normalize an uploaded CSV file.
 
         Args:
@@ -47,9 +48,9 @@ class CSVUploader:
         file_path = Path(file_path)
         if not file_path.exists():
             raise FileNotFoundError(f"Uploaded file not found at: {file_path}")
-            
+
         logger.info(f"Processing uploaded CSV: {file_path.name}")
-        
+
         # Read CSV with fallback encodings
         try:
             df = pd.read_csv(file_path)
@@ -58,19 +59,21 @@ class CSVUploader:
                 df = pd.read_csv(file_path, encoding="latin-1")
             except Exception as e:
                 logger.error(f"Failed to read CSV file: {e}")
-                raise ValueError(f"Could not read CSV file. Ensure it is a valid comma-separated text file. Error: {e}")
-        
+                raise ValueError(
+                    f"Could not read CSV file. Ensure it is a valid comma-separated text file. Error: {e}"
+                )
+
         if df.empty:
             logger.warning("Uploaded CSV file is empty.")
             return pd.DataFrame()
 
         # Clean column names (strip spaces, lowercase)
         df.columns = [col.strip() for col in df.columns]
-        
+
         # Detect platform if not explicitly provided
         detected_platform = platform.lower() if platform else self._detect_platform(df)
         logger.info(f"Detected platform: {detected_platform}")
-        
+
         # Normalize based on platform
         if detected_platform == "youtube":
             return self._normalize_youtube(df)
@@ -96,27 +99,32 @@ class CSVUploader:
             str: Detected platform name ('youtube', 'instagram', 'tiktok', 'universal' or 'unknown').
         """
         cols = [c.lower() for c in df.columns]
-        
+
         # 1. Universal format check
         universal_keys = ["post_id", "platform", "views", "likes", "posted_at"]
         if all(k in cols for k in universal_keys):
             return "universal"
-            
+
         # 2. YouTube Analytics Export checks
         youtube_keys = ["video title", "video id", "video publish time", "views"]
         if any(k in cols for k in youtube_keys) or "watch time (hours)" in cols:
             return "youtube"
-            
+
         # 3. Instagram Insights Export checks
         instagram_keys = ["impressions", "reach", "saves", "profile visits"]
         if any(k in cols for k in instagram_keys) or "ig_media_id" in cols:
             return "instagram"
-            
+
         # 4. TikTok Analytics Export checks
-        tiktok_keys = ["play count", "video description", "share count", "download count"]
+        tiktok_keys = [
+            "play count",
+            "video description",
+            "share count",
+            "download count",
+        ]
         if any(k in cols for k in tiktok_keys) or "tiktok_id" in cols:
             return "tiktok"
-            
+
         return "unknown"
 
     def _normalize_universal(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -125,7 +133,7 @@ class CSVUploader:
         This format already matches our schema closely.
         """
         logger.info("Normalizing Universal CSV format...")
-        
+
         # Map casing to schema standard
         col_mapping = {
             "post_id": "post_id",
@@ -144,23 +152,27 @@ class CSVUploader:
             "saves": "saves",
             "watch_time_minutes": "watch_time_minutes",
             "retention_rate": "retention_rate",
-            "followers_gained": "followers_gained"
+            "followers_gained": "followers_gained",
         }
-        
+
         # Filter and rename
-        mapped_cols = {col: col_mapping[col.lower()] for col in df.columns if col.lower() in col_mapping}
+        mapped_cols = {
+            col: col_mapping[col.lower()]
+            for col in df.columns
+            if col.lower() in col_mapping
+        }
         df_norm = df.rename(columns=mapped_cols)
-        
+
         # Ensure platform is lowercase
         if "platform" in df_norm.columns:
             df_norm["platform"] = df_norm["platform"].astype(str).str.lower()
-            
+
         return df_norm
 
     def _normalize_youtube(self, df: pd.DataFrame) -> pd.DataFrame:
         """Normalize YouTube Analytics export format."""
         logger.info("Normalizing YouTube Analytics format...")
-        
+
         # Build mapping dict mapping typical YT export headers to unified schema
         mapping = {}
         for col in df.columns:
@@ -185,39 +197,49 @@ class CSVUploader:
                 mapping[col] = "followers_gained"
 
         df_norm = df.rename(columns=mapping)
-        
+
         # Handle derived fields
         df_norm["platform"] = "youtube"
-        
+
         # Convert watch time hours to minutes
         if "watch_time_hours" in df_norm.columns:
             df_norm["watch_time_minutes"] = df_norm["watch_time_hours"] * 60.0
             df_norm.drop(columns=["watch_time_hours"], inplace=True)
-            
+
         # Standardize post_id format
         if "post_id" in df_norm.columns:
             df_norm["post_id"] = df_norm["post_id"].apply(
-                lambda x: f"YT_{x}" if str(x).strip() and not str(x).startswith("YT_") else x
+                lambda x: (
+                    f"YT_{x}" if str(x).strip() and not str(x).startswith("YT_") else x
+                )
             )
-            
+
         # Default topic if missing
         if "topic" not in df_norm.columns:
             df_norm["topic"] = "Uncategorized"
-            
+
         # Estimate content type by watch time
-        if "content_type" not in df_norm.columns and "watch_time_minutes" in df_norm.columns and "views" in df_norm.columns:
+        if (
+            "content_type" not in df_norm.columns
+            and "watch_time_minutes" in df_norm.columns
+            and "views" in df_norm.columns
+        ):
             # Avg duration = total watch time / views
             df_norm["content_type"] = df_norm.apply(
-                lambda r: "short" if r["views"] > 0 and (r["watch_time_minutes"] / r["views"]) <= 1.0 else "video",
-                axis=1
+                lambda r: (
+                    "short"
+                    if r["views"] > 0 and (r["watch_time_minutes"] / r["views"]) <= 1.0
+                    else "video"
+                ),
+                axis=1,
             )
-            
+
         return df_norm
 
     def _normalize_instagram(self, df: pd.DataFrame) -> pd.DataFrame:
         """Normalize Instagram Insights export format."""
         logger.info("Normalizing Instagram Insights format...")
-        
+
         mapping = {}
         for col in df.columns:
             c_low = col.lower()
@@ -225,7 +247,12 @@ class CSVUploader:
                 mapping[col] = "post_id"
             elif "caption" in c_low or "title" in c_low or "text" in c_low:
                 mapping[col] = "title"
-            elif "publish" in c_low or "posted" in c_low or "timestamp" in c_low or "date" in c_low:
+            elif (
+                "publish" in c_low
+                or "posted" in c_low
+                or "timestamp" in c_low
+                or "date" in c_low
+            ):
                 mapping[col] = "posted_at"
             elif "impressions" in c_low or "views" in c_low:
                 mapping[col] = "views"
@@ -244,26 +271,28 @@ class CSVUploader:
 
         df_norm = df.rename(columns=mapping)
         df_norm["platform"] = "instagram"
-        
+
         # Standardize post_id format
         if "post_id" in df_norm.columns:
             df_norm["post_id"] = df_norm["post_id"].apply(
-                lambda x: f"IG_{x}" if str(x).strip() and not str(x).startswith("IG_") else x
+                lambda x: (
+                    f"IG_{x}" if str(x).strip() and not str(x).startswith("IG_") else x
+                )
             )
-            
+
         if "topic" not in df_norm.columns:
             df_norm["topic"] = "Uncategorized"
-            
+
         # Default content type if missing
         if "content_type" not in df_norm.columns:
-            df_norm["content_type"] = "image" # Default fallback
-            
+            df_norm["content_type"] = "image"  # Default fallback
+
         return df_norm
 
     def _normalize_tiktok(self, df: pd.DataFrame) -> pd.DataFrame:
         """Normalize TikTok Analytics export format."""
         logger.info("Normalizing TikTok Analytics format...")
-        
+
         mapping = {}
         for col in df.columns:
             c_low = col.lower()
@@ -271,7 +300,12 @@ class CSVUploader:
                 mapping[col] = "post_id"
             elif "description" in c_low or "caption" in c_low or "title" in c_low:
                 mapping[col] = "title"
-            elif "publish" in c_low or "created" in c_low or "date" in c_low or "time" in c_low:
+            elif (
+                "publish" in c_low
+                or "created" in c_low
+                or "date" in c_low
+                or "time" in c_low
+            ):
                 mapping[col] = "posted_at"
             elif "play count" in c_low or "views" in c_low or "plays" in c_low:
                 mapping[col] = "views"
@@ -288,15 +322,17 @@ class CSVUploader:
 
         df_norm = df.rename(columns=mapping)
         df_norm["platform"] = "tiktok"
-        df_norm["content_type"] = "video" # Default TikTok format
-        
+        df_norm["content_type"] = "video"  # Default TikTok format
+
         # Standardize post_id format
         if "post_id" in df_norm.columns:
             df_norm["post_id"] = df_norm["post_id"].apply(
-                lambda x: f"TT_{x}" if str(x).strip() and not str(x).startswith("TT_") else x
+                lambda x: (
+                    f"TT_{x}" if str(x).strip() and not str(x).startswith("TT_") else x
+                )
             )
-            
+
         if "topic" not in df_norm.columns:
             df_norm["topic"] = "Uncategorized"
-            
+
         return df_norm

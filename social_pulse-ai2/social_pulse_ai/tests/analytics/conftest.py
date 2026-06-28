@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 
 import sys
 import pathlib
+
 sys.path.append(str(pathlib.Path(__file__).resolve().parents[3]))
 from social_pulse_ai.analytics.main import app
 

@@ -15,7 +15,6 @@ from sqlalchemy.orm import sessionmaker
 
 from social_pulse_ai.warehouse.models import (
     Base,
-    ETLRun,
     DimPlatform,
     DimCategory,
     DimContentType,
@@ -31,6 +30,7 @@ from social_pulse_ai.warehouse.dimension_loader import (
     upsert_dates,
 )
 
+
 @pytest.fixture(scope="function")
 def session():
     engine = create_engine("sqlite:///:memory:")
@@ -39,6 +39,7 @@ def session():
     sess = Session()
     yield sess
     sess.close()
+
 
 def test_transaction_rollback_on_integrity_error(session):
     repo = DataWarehouseRepository()
@@ -78,33 +79,44 @@ def test_transaction_rollback_on_integrity_error(session):
     session.rollback()
     assert session.query(FactPost).count() == 0
 
+
 def test_save_dimensions_empty_dataframe(session):
     repo = DataWarehouseRepository()
     import pandas as pd
-    empty_df = pd.DataFrame(columns=["platform", "category", "content_type", "posted_at"])
-    platform_map, category_map, ct_map, date_map = repo.save_dimensions(session, empty_df)
+
+    empty_df = pd.DataFrame(
+        columns=["platform", "category", "content_type", "posted_at"]
+    )
+    platform_map, category_map, ct_map, date_map = repo.save_dimensions(
+        session, empty_df
+    )
     assert platform_map == {}
     assert category_map == {}
     assert ct_map == {}
     assert date_map == {}
 
+
 def test_duplicate_upserts_do_not_create_extra_rows(session):
     repo = DataWarehouseRepository()
     # First upsert
-    df1 = __import__("pandas").DataFrame({
-        "platform": ["p"],
-        "category": ["c"],
-        "content_type": ["t"],
-        "posted_at": [datetime.datetime(2023, 1, 1)],
-    })
+    df1 = __import__("pandas").DataFrame(
+        {
+            "platform": ["p"],
+            "category": ["c"],
+            "content_type": ["t"],
+            "posted_at": [datetime.datetime(2023, 1, 1)],
+        }
+    )
     maps1 = repo.save_dimensions(session, df1)
     # Second upsert with same values
-    df2 = __import__("pandas").DataFrame({
-        "platform": ["p"],
-        "category": ["c"],
-        "content_type": ["t"],
-        "posted_at": [datetime.datetime(2023, 1, 1)],
-    })
+    df2 = __import__("pandas").DataFrame(
+        {
+            "platform": ["p"],
+            "category": ["c"],
+            "content_type": ["t"],
+            "posted_at": [datetime.datetime(2023, 1, 1)],
+        }
+    )
     maps2 = repo.save_dimensions(session, df2)
     # Ensure no duplicate rows exist in any dimension table
     assert session.query(DimPlatform).count() == 1
@@ -113,6 +125,7 @@ def test_duplicate_upserts_do_not_create_extra_rows(session):
     assert session.query(DimDate).count() == 1
     # Maps should be identical
     assert maps1 == maps2
+
 
 def test_failed_commit_propagates_exception(session):
     repo = DataWarehouseRepository()

@@ -243,7 +243,9 @@ class WarehouseLoaderStage(ETLStage):
                         "status": validation_result["status"],
                         "started_at": start.isoformat(),
                         "finished_at": datetime.now(timezone.utc).isoformat(),
-                        "duration_seconds": (datetime.now(timezone.utc) - start).total_seconds(),
+                        "duration_seconds": (
+                            datetime.now(timezone.utc) - start
+                        ).total_seconds(),
                         "rows_read": validation_result["staging_rows"],
                         "rows_loaded": validation_result["fact_rows"],
                         "rows_skipped": validation_result["rows_skipped"],

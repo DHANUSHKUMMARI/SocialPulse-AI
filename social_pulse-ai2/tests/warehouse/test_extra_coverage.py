@@ -19,8 +19,6 @@ from social_pulse_ai.warehouse.models import (
     Base,
     ETLRun,
     DimPlatform,
-    DimCategory,
-    DimContentType,
     DimDate,
     StagingPost,
     FactPost,
@@ -70,7 +68,12 @@ def test_missing_dimension_branch(session):
     dim_maps = (platform_map, category_map, content_map, date_map)
 
     # Create an ETL run
-    run = ETLRun(run_id="run-missing", pipeline_version="v1", dataset_version="d1", started_at=datetime.datetime.utcnow())
+    run = ETLRun(
+        run_id="run-missing",
+        pipeline_version="v1",
+        dataset_version="d1",
+        started_at=datetime.datetime.utcnow(),
+    )
     session.add(run)
     session.flush()
 
@@ -87,7 +90,9 @@ def test_missing_dimension_branch(session):
     session.add(staging)
     session.flush()
 
-    stats = load_facts(session, run_id=run.run_id, dimension_maps=dim_maps, batch_size=5)
+    stats = load_facts(
+        session, run_id=run.run_id, dimension_maps=dim_maps, batch_size=5
+    )
     assert stats["missing_dimension"] == 1
     assert stats["inserted"] == 0
     # No fact rows should have been created
@@ -103,7 +108,12 @@ def test_batch_loading(session):
     dim_maps = (platform_map, category_map, content_map, date_map)
 
     # ETL run
-    run = ETLRun(run_id="run-batch", pipeline_version="v1", dataset_version="d1", started_at=datetime.datetime.utcnow())
+    run = ETLRun(
+        run_id="run-batch",
+        pipeline_version="v1",
+        dataset_version="d1",
+        started_at=datetime.datetime.utcnow(),
+    )
     session.add(run)
     session.flush()
 
@@ -121,7 +131,9 @@ def test_batch_loading(session):
         session.add(s)
     session.flush()
 
-    stats = load_facts(session, run_id=run.run_id, dimension_maps=dim_maps, batch_size=5)
+    stats = load_facts(
+        session, run_id=run.run_id, dimension_maps=dim_maps, batch_size=5
+    )
     assert stats["inserted"] == 50
     assert stats["missing_dimension"] == 0
     assert session.query(FactPost).count() == 50
@@ -174,7 +186,9 @@ def test_repository_rollback_on_error(session):
 def test_stage_metrics_fields(session):
     repo = DataWarehouseRepository()
     run = repo.save_etl_run(session, pipeline_version="v1", dataset_version="d1")
-    repo.save_stage_metrics(session, run.run_id, "test_stage", {"rows": 1, "duration": 0.5})
+    repo.save_stage_metrics(
+        session, run.run_id, "test_stage", {"rows": 1, "duration": 0.5}
+    )
     metric = session.query(StageMetrics).filter_by(stage_name="test_stage").one()
     assert metric.run_id == run.run_id
     assert metric.metrics["rows"] == 1
@@ -188,7 +202,14 @@ def test_date_dimension_duplicate(session):
     session.add(d1)
     session.flush()
 
-    date_map = upsert_dates(session, [datetime.date(2023, 1, 1), datetime.date(2023, 1, 1), datetime.date(2023, 1, 2)])
+    date_map = upsert_dates(
+        session,
+        [
+            datetime.date(2023, 1, 1),
+            datetime.date(2023, 1, 1),
+            datetime.date(2023, 1, 2),
+        ],
+    )
     # Should contain only two distinct keys
     assert len(date_map) == 2
     assert date_map[datetime.date(2023, 1, 1)] == d1.date_key
@@ -197,11 +218,12 @@ def test_date_dimension_duplicate(session):
 
 
 def test_etlrun_audit_fields(session):
-    run = DataWarehouseRepository().save_etl_run(session, pipeline_version="v1", dataset_version="d1")
+    run = DataWarehouseRepository().save_etl_run(
+        session, pipeline_version="v1", dataset_version="d1"
+    )
     assert run.run_id  # non‑empty UUID string
     assert isinstance(run.started_at, datetime.datetime)
     assert run.pipeline_version == "v1"
     assert run.dataset_version == "d1"
     # finished_at is optional and should be None initially
     assert run.finished_at is None
-

@@ -9,8 +9,6 @@ Responsibilities:
 * Produce a :class:`DataQualityReport` summarising cleaning effects.
 """
 
-
-
 from typing import Dict, Optional
 
 import urllib.parse

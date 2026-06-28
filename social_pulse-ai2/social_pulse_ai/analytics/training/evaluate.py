@@ -15,7 +15,9 @@ from sklearn.base import BaseEstimator
 from ..evaluation.metrics import compute_classification_metrics
 
 
-def evaluate_model(model: BaseEstimator, X_val: pd.DataFrame, y_val: pd.Series) -> Dict[str, Any]:
+def evaluate_model(
+    model: BaseEstimator, X_val: pd.DataFrame, y_val: pd.Series
+) -> Dict[str, Any]:
     """Run predictions on the validation set and compute metrics.
 
     Args:

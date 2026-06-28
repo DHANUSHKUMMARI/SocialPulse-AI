@@ -105,7 +105,9 @@ class TrendDetector:
         avg_curr = sum(current) / len(current) if current else 0.0
         return (avg_curr - avg_prev) / avg_prev
 
-    def engagement_change(self, old: Dict[str, Any], new: Dict[str, Any]) -> Dict[str, Any]:
+    def engagement_change(
+        self, old: Dict[str, Any], new: Dict[str, Any]
+    ) -> Dict[str, Any]:
         """Compute the delta for common engagement metrics.
 
         Expected keys: ``likes``, ``comments``, ``shares``. Missing keys are

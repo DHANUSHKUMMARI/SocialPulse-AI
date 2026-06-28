@@ -11,11 +11,16 @@ except Exception:
     _docker_available = lambda: False
 
 if not _docker_available():
-    pytest.skip("Docker not available on this system; skipping Alembic migration verification.", allow_module_level=True)
+    pytest.skip(
+        "Docker not available on this system; skipping Alembic migration verification.",
+        allow_module_level=True,
+    )
 
-from tests.conftest_postgres import engine, get_inspector
 
-ALEMBIC_INI = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "alembic.ini"))
+ALEMBIC_INI = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..", "alembic.ini")
+)
+
 
 @pytest.fixture(scope="function")
 def alembic_cfg():
@@ -24,13 +29,20 @@ def alembic_cfg():
     cfg.set_main_option("sqlalchemy.url", os.getenv("POSTGRES_URL"))
     return cfg
 
+
 def test_alembic_migration_cycle(engine, alembic_cfg):
     # Upgrade to head
     command.upgrade(alembic_cfg, "head")
     inspector = inspect(engine)
     # Verify expected tables exist
     tables = inspector.get_table_names()
-    expected_tables = ["dim_platform", "dim_category", "dim_content_type", "dim_date", "fact_post"]
+    expected_tables = [
+        "dim_platform",
+        "dim_category",
+        "dim_content_type",
+        "dim_date",
+        "fact_post",
+    ]
     for tbl in expected_tables:
         assert tbl in tables
     # Downgrade to base (no revisions should leave no tables)

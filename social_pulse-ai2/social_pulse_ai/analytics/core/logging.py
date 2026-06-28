@@ -24,7 +24,13 @@ def get_logger(name: str) -> logging.Logger:
     return logger
 
 
-def log_prediction(request_id: UUID, model_version: str, processing_time_ms: int, prediction: float, confidence: float) -> None:
+def log_prediction(
+    request_id: UUID,
+    model_version: str,
+    processing_time_ms: int,
+    prediction: float,
+    confidence: float,
+) -> None:
     """Log a structured prediction event.
 
     Parameters
@@ -50,5 +56,3 @@ def log_prediction(request_id: UUID, model_version: str, processing_time_ms: int
         "confidence": confidence,
     }
     logger.info(log_entry)
-
-

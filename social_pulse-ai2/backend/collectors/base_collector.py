@@ -81,7 +81,7 @@ class BaseCollector(ABC):
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         filename = f"{prefix or self.platform}_raw_{timestamp}.json"
         filepath = settings.app.raw_data_dir / filename
-        
+
         try:
             with open(filepath, "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)
@@ -104,7 +104,7 @@ class BaseCollector(ABC):
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         filename = f"{prefix or self.platform}_processed_{timestamp}.parquet"
         filepath = settings.app.processed_data_dir / filename
-        
+
         try:
             df.to_parquet(filepath, index=False, engine="pyarrow")
             logger.info(f"Saved processed Parquet data to {filepath}")
@@ -126,9 +126,9 @@ class BaseCollector(ABC):
         if not filename:
             timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
             filename = f"{self.platform}_processed_{timestamp}.csv"
-        
+
         filepath = settings.app.processed_data_dir / filename
-        
+
         try:
             df.to_csv(filepath, index=False, encoding="utf-8")
             logger.info(f"Saved processed CSV data to {filepath}")
@@ -137,7 +137,9 @@ class BaseCollector(ABC):
             logger.error(f"Failed to save processed CSV for {self.platform}: {e}")
             raise
 
-    def _retry_request(self, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs) -> T:
+    def _retry_request(
+        self, func: Callable[P, T], *args: P.args, **kwargs: P.kwargs
+    ) -> T:
         """Execute a function with exponential backoff retry logic for API resilience.
 
         Args:
@@ -151,7 +153,7 @@ class BaseCollector(ABC):
         max_retries = 3
         backoff_factor = 2.0
         delay = 1.0
-        
+
         for attempt in range(1, max_retries + 1):
             try:
                 return func(*args, **kwargs)
@@ -161,11 +163,13 @@ class BaseCollector(ABC):
                     f"Retrying in {delay}s..."
                 )
                 if attempt == max_retries:
-                    logger.error(f"Max retries reached. API request failed for {self.platform}.")
+                    logger.error(
+                        f"Max retries reached. API request failed for {self.platform}."
+                    )
                     raise
                 time.sleep(delay)
                 delay *= backoff_factor
-                
+
         raise RuntimeError("Unreachable code in retry helper")
 
     def log_ingestion_run(
@@ -176,7 +180,7 @@ class BaseCollector(ABC):
         records_failed: int,
         records_skipped: int,
         duration_seconds: float,
-        error_message: str = None
+        error_message: str = None,
     ) -> IngestionLog:
         """Log the result of an ETL ingestion run to the database.
 
@@ -200,7 +204,7 @@ class BaseCollector(ABC):
                 records_failed=records_failed,
                 records_skipped=records_skipped,
                 duration_seconds=duration_seconds,
-                error_message=error_message
+                error_message=error_message,
             )
             db.add(log_entry)
             db.commit()

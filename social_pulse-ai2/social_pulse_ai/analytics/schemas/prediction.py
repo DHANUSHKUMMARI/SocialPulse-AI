@@ -25,9 +25,15 @@ class PredictResponse(BaseModel):
     confidence: float
     model_version: str
     processing_time_ms: int
-    request_id: UUID = Field(default_factory=uuid4, description="Unique ID for the request, useful for logging/debugging")
+    request_id: UUID = Field(
+        default_factory=uuid4,
+        description="Unique ID for the request, useful for logging/debugging",
+    )
     model_name: str
-    reaction: str = Field(default="neutral", description="Sentiment reaction: positive, negative, or neutral")
+    reaction: str = Field(
+        default="neutral",
+        description="Sentiment reaction: positive, negative, or neutral",
+    )
 
 
 class BatchPredictResponse(BaseModel):

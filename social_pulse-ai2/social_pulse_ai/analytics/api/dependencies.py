@@ -10,3 +10,10 @@ def get_db() -> Session:
         yield db
     finally:
         db.close()
+
+
+def get_current_user() -> dict:
+    """Placeholder authentication dependency.
+    Returns a dummy user dict. Replace with real auth logic as needed.
+    """
+    return {"username": "test_user", "id": "dummy"}

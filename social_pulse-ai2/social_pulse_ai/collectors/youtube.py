@@ -54,7 +54,7 @@ class YouTubeCollector(AbstractCollector):
         super().__init__(repository)
         self.logger = get_logger("collector.youtube")
         # Resolve API key – argument overrides environment variable
-        self.api_key = api_key if api_key is not None else os.getenv('YOUTUBE_API_KEY')
+        self.api_key = api_key if api_key is not None else os.getenv("YOUTUBE_API_KEY")
         if not self.api_key:
             raise ValueError(
                 "YOUTUBE_API_KEY not found. Please configure it in the .env file."

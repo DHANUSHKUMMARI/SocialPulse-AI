@@ -1,9 +1,9 @@
 import pytest
-import os
 from pathlib import Path
 from alembic.config import Config
 from alembic import command
 from sqlalchemy import inspect
+
 
 @pytest.fixture(scope="function")
 def alembic_cfg(engine):
@@ -14,6 +14,7 @@ def alembic_cfg(engine):
     cfg.set_main_option("sqlalchemy.url", str(engine.url))
     return cfg
 
+
 @pytest.mark.integration
 @pytest.mark.postgres
 def test_alembic_migration_flow(engine, alembic_cfg):
@@ -23,7 +24,14 @@ def test_alembic_migration_flow(engine, alembic_cfg):
     insp = inspect(engine)
     tables = set(insp.get_table_names())
     # Verify core tables are present
-    for tbl in ["dim_platform", "dim_category", "dim_content_type", "dim_date", "fact_post", "fact_comment"]:
+    for tbl in [
+        "dim_platform",
+        "dim_category",
+        "dim_content_type",
+        "dim_date",
+        "fact_post",
+        "fact_comment",
+    ]:
         assert tbl in tables
     # Verify primary key on a dimension table
     pk = insp.get_pk_constraint("dim_platform")["constrained_columns"]

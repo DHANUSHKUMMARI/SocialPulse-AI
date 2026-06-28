@@ -11,8 +11,6 @@ The implementation follows a small, functional decomposition – each step is a
 separate method that the `run` method orchestrates.
 """
 
-
-
 # Absolute imports for ETL components
 from social_pulse_ai.etl.context import PipelineContext
 from social_pulse_ai.etl.stage_result import StageResult

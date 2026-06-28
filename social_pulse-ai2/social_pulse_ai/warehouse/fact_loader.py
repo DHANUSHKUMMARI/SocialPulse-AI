@@ -16,7 +16,6 @@ class FactRow:
     timestamp: str
 
 
-
 def _staging_to_fact_dict(
     staging: StagingPost,
     platform_key: int,

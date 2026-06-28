@@ -4,20 +4,22 @@ These tests use an in‑memory SQLite database provided by the connection module
 """
 
 import pytest
-from social_pulse_ai.warehouse import connection, dimension_loader, models
+from social_pulse_ai.warehouse import dimension_loader, models
+
 
 @pytest.fixture(scope="function")
-
 def session(monkeypatch):
     """Create a fresh in‑memory SQLite session for each test."""
     # Override WAREHOUSE_URL to use in‑memory SQLite
     monkeypatch.setenv("WAREHOUSE_URL", "sqlite:///:memory:")
     # Clear engine cache to force new engine
     from social_pulse_ai.warehouse import connection as conn_mod
+
     conn_mod._engine_cache.clear()
     engine = conn_mod.get_engine()
     # Create all tables
     from social_pulse_ai.warehouse import models as models_mod
+
     models_mod.Base.metadata.create_all(engine)
     # Provide a session
     with conn_mod.get_session() as sess:
@@ -41,6 +43,7 @@ def test_upsert_platforms_basic(session):
     ids = {row.platform_key for row in rows}
     assert ids == set(mapping.values())
 
+
 def test_upsert_categories_and_content_types(session):
     categories = ["news", "sports"]
     ct = ["video", "image"]
@@ -52,8 +55,10 @@ def test_upsert_categories_and_content_types(session):
     assert session.query(models.DimCategory).count() == 2
     assert session.query(models.DimContentType).count() == 2
 
+
 def test_upsert_dates_idempotent(session):
     import datetime
+
     dates = [datetime.date(2023, 1, 1), datetime.date(2023, 1, 2)]
     mapping1 = dimension_loader.upsert_dates(session, dates)
     # Run again to ensure no Duplicate error and same mapping
@@ -89,4 +94,3 @@ def test_upsert_platforms_integrity_error(session, monkeypatch):
     # Verify that the query runs without error and returns a list
     rows = session.query(models.DimPlatform).all()
     assert isinstance(rows, list)
-

@@ -1,8 +1,9 @@
-"""Custom exceptions for the Feature Store.
-"""
+"""Custom exceptions for the Feature Store."""
+
 
 class FeatureStoreError(Exception):
     """Base exception for all feature‑store related errors."""
+
     pass
 
 

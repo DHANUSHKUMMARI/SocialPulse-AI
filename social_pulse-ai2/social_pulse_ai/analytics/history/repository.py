@@ -7,9 +7,8 @@ value, confidence, reaction, and optionally the raw input features (as JSON).
 
 import json
 import sqlite3
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 from ..config import get_settings
 
@@ -17,7 +16,9 @@ from ..config import get_settings
 class PredictionHistoryRepository:
     def __init__(self) -> None:
         settings = get_settings()
-        self.base_dir = Path(settings.FEATURE_STORE_DIRECTORY)  # reuse feature store directory for simplicity
+        self.base_dir = Path(
+            settings.FEATURE_STORE_DIRECTORY
+        )  # reuse feature store directory for simplicity
         self.base_dir.mkdir(parents=True, exist_ok=True)
         self.db_path = self.base_dir / "prediction_history.db"
         self.conn = sqlite3.connect(str(self.db_path))
@@ -25,8 +26,7 @@ class PredictionHistoryRepository:
 
     def _ensure_table(self) -> None:
         cur = self.conn.cursor()
-        cur.execute(
-            """
+        cur.execute("""
             CREATE TABLE IF NOT EXISTS predictions (
                 request_id TEXT PRIMARY KEY,
                 timestamp TEXT NOT NULL,
@@ -36,8 +36,7 @@ class PredictionHistoryRepository:
                 reaction TEXT NOT NULL,
                 features TEXT
             );
-            """
-        )
+            """)
         self.conn.commit()
 
     def record(self, entry: Dict[str, Any]) -> None:

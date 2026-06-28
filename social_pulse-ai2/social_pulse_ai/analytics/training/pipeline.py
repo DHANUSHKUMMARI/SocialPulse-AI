@@ -24,9 +24,6 @@ from typing import Tuple
 import joblib
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
-from ..evaluation.metrics import compute_classification_metrics
-from ..evaluation.report import write_evaluation_report
-from .split import split_dataset
 
 from ..config import get_settings
 from ..models.registry import ModelRegistry
@@ -122,7 +119,9 @@ class TrainingPipeline:
             path=str(model_path),
             metadata=metadata,
         )
-        self.registry.activate_model(self.settings.MODEL_NAME, self.settings.MODEL_VERSION)
+        self.registry.activate_model(
+            self.settings.MODEL_NAME, self.settings.MODEL_VERSION
+        )
 
         return model_path, metrics
 

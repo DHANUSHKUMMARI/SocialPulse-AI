@@ -5,6 +5,7 @@ from fastapi.exceptions import RequestValidationError
 
 from .config import get_settings
 from .api.routes import router as api_router
+from .api.routes.recommendation import router as recommendation_router
 from .core.exceptions import (
     http_exception_handler,
     validation_exception_handler,
@@ -43,8 +44,11 @@ app = FastAPI(
     redoc_url="/redoc" if getattr(settings, "ENABLE_REDOC", True) else None,
 )
 
-# Include API router with versioned prefix
+# Include recommendation routes at top level (required for tests / backward compatibility)
+app.include_router(recommendation_router)
 app.include_router(api_router, prefix=getattr(settings, "API_PREFIX", "/api/v1"))
+
+
 
 # Register exception handlers
 app.add_exception_handler(HTTPException, http_exception_handler)
