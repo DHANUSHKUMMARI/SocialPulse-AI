@@ -10,7 +10,7 @@ import pathlib
 import random
 import time
 import uuid
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from enum import Enum
 
 import pandas as pd
@@ -145,7 +145,7 @@ class WarehouseLoaderStage(ETLStage):
             run_id=str(uuid.uuid4()),
             pipeline_version=context.pipeline_version,
             dataset_version=context.dataset_version,
-            started_at=datetime.now(UTC),
+            started_at=datetime.now(timezone.utc),
         )
         # Compatibility: only call add/flush if session implements them (tests may use lightweight FakeSession)
         if hasattr(session, "add"):
@@ -155,7 +155,7 @@ class WarehouseLoaderStage(ETLStage):
         return run
 
     def run(self, context: PipelineContext) -> PipelineContext:
-        start = datetime.now(UTC)
+        start = datetime.now(timezone.utc)
         context.set_stage(self.name)
 
         # Schema handling – create tables if needed, optionally reset for tests
@@ -219,7 +219,7 @@ class WarehouseLoaderStage(ETLStage):
                     )
 
                     # 7. Record stage metrics
-                    run.finished_at = datetime.now(UTC)
+                    run.finished_at = datetime.now(timezone.utc)
                     metrics = {
                         "rows_inserted": rows_inserted,
                         "fact_rows_loaded": fact_rows,
@@ -242,8 +242,8 @@ class WarehouseLoaderStage(ETLStage):
                         },
                         "status": validation_result["status"],
                         "started_at": start.isoformat(),
-                        "finished_at": datetime.now(UTC).isoformat(),
-                        "duration_seconds": (datetime.now(UTC) - start).total_seconds(),
+                        "finished_at": datetime.now(timezone.utc).isoformat(),
+                        "duration_seconds": (datetime.now(timezone.utc) - start).total_seconds(),
                         "rows_read": validation_result["staging_rows"],
                         "rows_loaded": validation_result["fact_rows"],
                         "rows_skipped": validation_result["rows_skipped"],
@@ -314,7 +314,7 @@ class WarehouseLoaderStage(ETLStage):
             context.metrics.setdefault(self.name, {})["retry_count"] = retry_count
         else:
             context.metrics = {self.name: {"retry_count": retry_count}}
-        exec_time = (datetime.now(UTC) - start).total_seconds()
+        exec_time = (datetime.now(timezone.utc) - start).total_seconds()
 
         # Assemble StageResult with enriched metadata
         result = StageResult(

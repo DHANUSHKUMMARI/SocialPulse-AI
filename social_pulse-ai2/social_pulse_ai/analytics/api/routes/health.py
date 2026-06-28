@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import SQLAlchemyError
@@ -23,5 +23,5 @@ async def health(db: Session = Depends(get_db)):
         "database": db_status,
         "version": settings.APP_VERSION,
         "environment": settings.ENVIRONMENT,
-        "timestamp": datetime.now(UTC).isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }

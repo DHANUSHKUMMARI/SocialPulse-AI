@@ -7,6 +7,7 @@ from uuid import uuid4
 from typing import List
 
 from ..core.logging import log_prediction
+from ..config import get_settings
 from ..schemas import PredictRequest, PredictResponse, BatchPredictResponse
 from ..models.loader import ModelLoader
 

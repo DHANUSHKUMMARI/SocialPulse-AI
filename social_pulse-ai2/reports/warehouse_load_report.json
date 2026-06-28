@@ -1,5 +1,5 @@
 {
-  "run_id": "5e50c97d-af2b-40a9-bed3-f5d8a66e54af",
+  "run_id": "7f00097f-665a-4f79-8b33-5ab1f9ace38f",
   "versions": {
     "pipeline": "test-pipeline",
     "dataset": "test-dataset",
@@ -10,9 +10,9 @@
     "build_id": ""
   },
   "status": "SUCCESS",
-  "started_at": "2026-06-27T16:38:23.319954+00:00",
-  "finished_at": "2026-06-27T16:38:24.497514+00:00",
-  "duration_seconds": 1.17756,
+  "started_at": "2026-06-28T10:01:25.501221+00:00",
+  "finished_at": "2026-06-28T10:01:26.948419+00:00",
+  "duration_seconds": 1.447198,
   "rows_read": 1,
   "rows_loaded": 1,
   "rows_skipped": 0,
