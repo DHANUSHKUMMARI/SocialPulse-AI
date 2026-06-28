@@ -1,0 +1,6 @@
+{
+  "accuracy": 0.985,
+  "train_samples": 200,
+  "train_features": 2,
+  "model_type": "LogisticRegression"
+}

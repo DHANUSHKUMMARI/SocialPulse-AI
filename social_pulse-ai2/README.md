@@ -58,6 +58,9 @@
 | 8 | **Reporting Engine** | Auto-generated PDF/HTML reports with Plotly visualisations | ![Phase 8](https://img.shields.io/badge/Phase%208-Complete-brightgreen) |
 | 9 | **Streamlit Dashboard** | Interactive multi-page analytics dashboard | ![Phase 9](https://img.shields.io/badge/Phase%209-Complete-brightgreen) |
 | 10 | **AI Assistant** | LangChain + OpenAI NL-to-SQL analytics chatbot | ![Phase 10](https://img.shields.io/badge/Phase%2010-In%20Progress-yellow) |
+## Phase 4 – Analytics & AI
+
+The next phase introduces an **analytics package** that exposes a FastAPI HTTP API for advanced insights and model serving. It includes a health check endpoint and a placeholder prediction endpoint, ready to be extended with real ML models.
 
 ---
 

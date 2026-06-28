@@ -4,6 +4,7 @@ All collector pipelines ultimately produce dictionaries that conform to this mod
 The schema includes raw fields as well as the computed metric columns that are
 stored in the PostgreSQL ``posts`` table.
 """
+
 from __future__ import annotations
 
 from datetime import datetime
@@ -23,11 +24,14 @@ CategoryLiteral = Literal[
     "Relationships",
 ]
 
+
 class PostSchema(BaseModel):
     # Primary identifier – unique across all platforms
     id: str = Field(..., description="Global unique identifier for the post")
     platform: PlatformLiteral = Field(..., description="Source platform")
-    platform_post_id: str = Field(..., description="Identifier used by the source platform")
+    platform_post_id: str = Field(
+        ..., description="Identifier used by the source platform"
+    )
     content: str = Field(..., description="Raw textual or media description")
     posted_at: datetime = Field(..., description="Timestamp of the original post")
     url: HttpUrl = Field(..., description="Public URL of the post")
@@ -51,7 +55,9 @@ class PostSchema(BaseModel):
         """Ensure all numeric metric values are non‑negative integers."""
         for key, value in v.items():
             if not isinstance(value, int) or value < 0:
-                raise ValueError(f"Metric '{key}' must be a non‑negative integer, got {value}")
+                raise ValueError(
+                    f"Metric '{key}' must be a non‑negative integer, got {value}"
+                )
         return v
 
     @validator("posted_at")

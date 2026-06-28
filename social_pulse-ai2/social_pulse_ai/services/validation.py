@@ -4,6 +4,7 @@ All raw records are first validated against the unified Pydantic schema.
 Invalid records are logged and returned separately so the collector can
 reject them.
 """
+
 from typing import List, Tuple
 
 from pydantic import ValidationError

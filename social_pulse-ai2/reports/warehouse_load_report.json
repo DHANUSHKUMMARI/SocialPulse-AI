@@ -1,0 +1,31 @@
+{
+  "run_id": "5e50c97d-af2b-40a9-bed3-f5d8a66e54af",
+  "versions": {
+    "pipeline": "test-pipeline",
+    "dataset": "test-dataset",
+    "schema": "v1.0",
+    "loader": "1.0",
+    "report": "1.0",
+    "git_commit": "",
+    "build_id": ""
+  },
+  "status": "SUCCESS",
+  "started_at": "2026-06-27T16:38:23.319954+00:00",
+  "finished_at": "2026-06-27T16:38:24.497514+00:00",
+  "duration_seconds": 1.17756,
+  "rows_read": 1,
+  "rows_loaded": 1,
+  "rows_skipped": 0,
+  "skip_reason": {
+    "missing_dimension": 0,
+    "duplicates": 0,
+    "quality_gate": 0,
+    "validation": 0
+  },
+  "dimensions": {
+    "platform": 0,
+    "category": 0,
+    "content_type": 0,
+    "date": 0
+  }
+}

@@ -4,7 +4,8 @@ from typing import List, Optional
 
 from ..database.connection import SessionLocal
 from ..database.models import Post
-from .base import AbstractRepository, ModelType
+from .base import AbstractRepository
+
 
 class PostRepository(AbstractRepository[Post]):
     def __init__(self):
@@ -31,7 +32,11 @@ class PostRepository(AbstractRepository[Post]):
     def get_by_platform_post_id(self, platform_post_id: str) -> Optional[Post]:
         """Retrieve a Post using business identifier."""
         try:
-            return self.db.query(Post).filter(Post.platform_post_id == platform_post_id).first()
+            return (
+                self.db.query(Post)
+                .filter(Post.platform_post_id == platform_post_id)
+                .first()
+            )
         finally:
             self.db.close()
 
@@ -64,4 +69,5 @@ class PostRepository(AbstractRepository[Post]):
     def get_dataset_version(self) -> str:
         """Return a dataset version string based on timestamp."""
         from datetime import datetime
+
         return datetime.utcnow().strftime("%Y%m%d_%H%M%S")

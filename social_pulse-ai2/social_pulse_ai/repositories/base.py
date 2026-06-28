@@ -38,14 +38,12 @@ class AbstractRepository(abc.ABC, Generic[ModelType]):
 
     @abc.abstractmethod
     def get_by_platform_post_id(self, platform_post_id: str) -> Optional[ModelType]:
-        """Retrieve a record using the business identifier ``platform_post_id``.
-        """
+        """Retrieve a record using the business identifier ``platform_post_id``."""
         raise NotImplementedError
 
     @abc.abstractmethod
     def list_by_platform(self, platform: str) -> List[ModelType]:
-        """Return all records belonging to a given platform (e.g. ``youtube``).
-        """
+        """Return all records belonging to a given platform (e.g. ``youtube``)."""
         raise NotImplementedError
 
     @abc.abstractmethod

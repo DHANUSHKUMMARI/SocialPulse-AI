@@ -1,0 +1,12 @@
+{
+  "model_name": "social_classifier",
+  "model_version": "1.0.0",
+  "framework": "scikit-learn",
+  "trained_at": "2026-06-27T18:17:02.479251+00:00",
+  "features": [
+    "feat1",
+    "feat2"
+  ],
+  "n_features": 2,
+  "description": "Simple logistic regression trained on synthetic data for demo purposes."
+}

@@ -8,17 +8,15 @@ This module now supports:
 * Engineered metric calculation (engagement_rate, viral_score, ratios).
 * Flattened metric export for direct DB insertion.
 """
-import os
+
 import csv
 import random
-import json
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import List, Dict, Tuple
 
 import numpy as np
 from faker import Faker
-import toml
 
 from ..utils.logger import get_logger
 from ..repositories.post_repository import PostRepository
@@ -29,6 +27,7 @@ _logger = get_logger("collector.synthetic")
 # ---------------------------------------------------------------------------
 # Helper functions for realistic distributions
 # ---------------------------------------------------------------------------
+
 
 def _lognormal(mean: float, sigma: float, size: int) -> np.ndarray:
     """Return integer counts drawn from a log‑normal distribution.
@@ -46,9 +45,11 @@ def _random_timestamp(start: datetime, end: datetime) -> datetime:
     random_seconds = random.randint(0, int(delta.total_seconds()))
     return start + timedelta(seconds=random_seconds)
 
+
 # ---------------------------------------------------------------------------
 # Core generator class
 # ---------------------------------------------------------------------------
+
 
 class SyntheticDataGenerator:
     """Generate realistic social‑media posts and comments.
@@ -74,19 +75,135 @@ class SyntheticDataGenerator:
     ]
     # Category-specific keywords for caption generation
     CATEGORY_KEYWORDS = {
-        "Career": ["career", "job", "work", "profession", "success", "growth", "skills", "development", "opportunity", "network", "leadership", "goals"],
-        "Education": ["education", "learning", "students", "school", "college", "knowledge", "study", "courses", "skills", "growth", "future", "success"],
-        "Technology": ["technology", "tech", "innovation", "software", "hardware", "AI", "data", "cloud", "development", "future", "digital", "trends"],
-        "Finance": ["finance", "money", "investment", "stock", "economy", "budget", "saving", "wealth", "growth", "risk", "return", "market"],
-        "Mental Health": ["mental", "health", "wellbeing", "mindfulness", "stress", "anxiety", "support", "growth", "balance", "selfcare", "therapy", "awareness"],
-        "Productivity": ["productivity", "efficiency", "time", "focus", "goal", "task", "workflow", "growth", "schedule", "prioritize", "organize", "success"],
-        "Fitness": ["fitness", "health", "workout", "exercise", "nutrition", "strength", "wellbeing", "growth", "motivation", "routine", "training", "performance"],
-        "Relationships": ["relationships", "connection", "family", "friendship", "love", "communication", "growth", "trust", "support", "bond", "network", "community"]
+        "Career": [
+            "career",
+            "job",
+            "work",
+            "profession",
+            "success",
+            "growth",
+            "skills",
+            "development",
+            "opportunity",
+            "network",
+            "leadership",
+            "goals",
+        ],
+        "Education": [
+            "education",
+            "learning",
+            "students",
+            "school",
+            "college",
+            "knowledge",
+            "study",
+            "courses",
+            "skills",
+            "growth",
+            "future",
+            "success",
+        ],
+        "Technology": [
+            "technology",
+            "tech",
+            "innovation",
+            "software",
+            "hardware",
+            "AI",
+            "data",
+            "cloud",
+            "development",
+            "future",
+            "digital",
+            "trends",
+        ],
+        "Finance": [
+            "finance",
+            "money",
+            "investment",
+            "stock",
+            "economy",
+            "budget",
+            "saving",
+            "wealth",
+            "growth",
+            "risk",
+            "return",
+            "market",
+        ],
+        "Mental Health": [
+            "mental",
+            "health",
+            "wellbeing",
+            "mindfulness",
+            "stress",
+            "anxiety",
+            "support",
+            "growth",
+            "balance",
+            "selfcare",
+            "therapy",
+            "awareness",
+        ],
+        "Productivity": [
+            "productivity",
+            "efficiency",
+            "time",
+            "focus",
+            "goal",
+            "task",
+            "workflow",
+            "growth",
+            "schedule",
+            "prioritize",
+            "organize",
+            "success",
+        ],
+        "Fitness": [
+            "fitness",
+            "health",
+            "workout",
+            "exercise",
+            "nutrition",
+            "strength",
+            "wellbeing",
+            "growth",
+            "motivation",
+            "routine",
+            "training",
+            "performance",
+        ],
+        "Relationships": [
+            "relationships",
+            "connection",
+            "family",
+            "friendship",
+            "love",
+            "communication",
+            "growth",
+            "trust",
+            "support",
+            "bond",
+            "network",
+            "community",
+        ],
     }
-    CONTENT_TYPES = {"youtube": ["Video", "Short"], "instagram": ["Reel", "Carousel", "Image"]}
-    SENTIMENTS = ["positive", "neutral", "negative", "relatable", "question", "suggestion"]
+    CONTENT_TYPES = {
+        "youtube": ["Video", "Short"],
+        "instagram": ["Reel", "Carousel", "Image"],
+    }
+    SENTIMENTS = [
+        "positive",
+        "neutral",
+        "negative",
+        "relatable",
+        "question",
+        "suggestion",
+    ]
 
-    def __init__(self, post_repo: PostRepository | None = None, overwrite: bool = False):
+    def __init__(
+        self, post_repo: PostRepository | None = None, overwrite: bool = False
+    ):
         """Initialize the generator.
 
         Args:
@@ -108,7 +225,11 @@ class SyntheticDataGenerator:
     # ---------------------------------------------------------------------
     # Public API
     # ---------------------------------------------------------------------
-    def generate(self, post_count: int | Tuple[int, int] = (15000, 20000), comment_target: int = 50000) -> Tuple[List[Dict], List[Dict]]:
+    def generate(
+        self,
+        post_count: int | Tuple[int, int] = (15000, 20000),
+        comment_target: int = 50000,
+    ) -> Tuple[List[Dict], List[Dict]]:
         """Generate posts and comments.
 
         * ``post_count`` – either an integer or a ``(min, max)`` tuple. If a tuple
@@ -167,7 +288,9 @@ class SyntheticDataGenerator:
         """
         timestamp = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
         posts_filename = "posts.csv" if self.overwrite else f"posts_{timestamp}.csv"
-        comments_filename = "comments.csv" if self.overwrite else f"comments_{timestamp}.csv"
+        comments_filename = (
+            "comments.csv" if self.overwrite else f"comments_{timestamp}.csv"
+        )
         posts_path = self.output_dir / posts_filename
         comments_path = self.output_dir / comments_filename
 
@@ -337,7 +460,7 @@ class SyntheticDataGenerator:
             m = p["metrics"]
             weight = max(1, m.get("likes", 0) + m.get("comments", 0))
             weights.append(weight)
-        total_weight = sum(weights)
+        sum(weights)
 
         now = datetime.utcnow()
         start_date = now - timedelta(days=365)
@@ -354,11 +477,15 @@ class SyntheticDataGenerator:
             if sentiment == "positive":
                 text = fake.sentence(nb_words=random.randint(5, 12)) + "!"
             elif sentiment == "negative":
-                text = "I didn't like this. " + fake.sentence(nb_words=random.randint(5, 10))
+                text = "I didn't like this. " + fake.sentence(
+                    nb_words=random.randint(5, 10)
+                )
             elif sentiment == "neutral":
                 text = fake.sentence(nb_words=random.randint(5, 12))
             elif sentiment == "relatable":
-                text = "This really hits home. " + fake.sentence(nb_words=random.randint(4, 9))
+                text = "This really hits home. " + fake.sentence(
+                    nb_words=random.randint(4, 9)
+                )
             elif sentiment == "question":
                 text = "Can anyone explain this?"
             else:  # suggestion
@@ -376,9 +503,11 @@ class SyntheticDataGenerator:
             }
             self.comments.append(comment_record)
 
+
 # ---------------------------------------------------------------------------
 # Convenience function for CLI usage
 # ---------------------------------------------------------------------------
+
 
 def main() -> None:
     """Run the synthetic data generator and export CSV files.
@@ -393,6 +522,7 @@ def main() -> None:
     # repo = PostRepository()
     # generator.post_repo = repo
     # generator.persist_posts()
+
 
 if __name__ == "__main__":
     main()

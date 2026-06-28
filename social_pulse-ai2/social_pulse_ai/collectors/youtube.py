@@ -3,21 +3,14 @@
 Collects video statistics from the YouTube Data API, normalizes them to the
 unified ``PostSchema`` and stores them via the repository.
 """
+
+# Environment loading moved to YouTubeCollector.__init__
+
+
 import os
 import random
 from datetime import datetime
-from typing import List, Dict, Any, TypedDict
-
-# Load environment variables from .env
-from dotenv import load_dotenv
-load_dotenv()
-
-# API configuration: read from environment (no default value)
-YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY")
-
-# API configuration: read from environment with a default fallback for development/testing
-YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "AIzaSyDcDAwKfsjm1hvDzKgXAtWYL8mtImzVkIc")
-
+from typing import List, Dict, Any
 
 from dateutil.parser import isoparse
 
@@ -26,11 +19,13 @@ import time
 
 from .base import AbstractCollector
 from ..schemas.post import PostSchema
+
 # Validation moved to PostSchema
 # from ..services.validation import validate_records
 from ..utils.logger import get_logger
 
 # Environment variables are read lazily in the collector __init__
+
 
 class YouTubeCollector(AbstractCollector):
     """Collector for YouTube video engagement data.
@@ -44,7 +39,9 @@ class YouTubeCollector(AbstractCollector):
     API_ENDPOINT = "https://www.googleapis.com/youtube/v3/videos"
     API_TIMEOUT = 10  # seconds
 
-    def __init__(self, repository, video_ids: List[str] | None = None, api_key: str | None = None):
+    def __init__(
+        self, repository, video_ids: List[str] | None = None, api_key: str | None = None
+    ):
         """Create a YouTubeCollector.
 
         Args:
@@ -57,14 +54,26 @@ class YouTubeCollector(AbstractCollector):
         super().__init__(repository)
         self.logger = get_logger("collector.youtube")
         # Resolve API key – argument overrides environment variable
-        self.api_key = api_key if api_key is not None else YOUTUBE_API_KEY
+        self.api_key = api_key if api_key is not None else os.getenv('YOUTUBE_API_KEY')
         if not self.api_key:
-            raise ValueError("YOUTUBE_API_KEY not found. Please configure it in the .env file.")
+            raise ValueError(
+                "YOUTUBE_API_KEY not found. Please configure it in the .env file."
+            )
         # Lazy environment variable access for video IDs allows overrides during tests
-        env_ids = os.getenv("YOUTUBE_VIDEO_IDS", "").split(",") if os.getenv("YOUTUBE_VIDEO_IDS") else []
-        self.video_ids = video_ids if video_ids is not None else [vid.strip() for vid in env_ids if vid.strip()]
+        env_ids = (
+            os.getenv("YOUTUBE_VIDEO_IDS", "").split(",")
+            if os.getenv("YOUTUBE_VIDEO_IDS")
+            else []
+        )
+        self.video_ids = (
+            video_ids
+            if video_ids is not None
+            else [vid.strip() for vid in env_ids if vid.strip()]
+        )
         if not self.video_ids:
-            self.logger.warning("No YouTube video IDs provided; collector will return empty data.")
+            self.logger.warning(
+                "No YouTube video IDs provided; collector will return empty data."
+            )
         # Initialise API client with resolved key
         self.api_client = YouTubeAPIClient(self.api_key, self.logger)
 
@@ -74,7 +83,9 @@ class YouTubeCollector(AbstractCollector):
         Returns a list of raw item dictionaries as provided by the API.
         """
         if not self.api_key:
-            self.logger.error("YouTube API key is missing; ensure it is set via env var or passed to the collector.")
+            self.logger.error(
+                "YouTube API key is missing; ensure it is set via env var or passed to the collector."
+            )
             return []
         records: List[Dict[str, Any]] = []
         for i in range(0, len(self.video_ids), 50):
@@ -82,7 +93,9 @@ class YouTubeCollector(AbstractCollector):
             try:
                 batch_items = self.api_client.fetch_videos(batch_ids)
                 records.extend(batch_items)
-                self.logger.info(f"Fetched {len(batch_items)} YouTube videos (batch {i // 50 + 1}).")
+                self.logger.info(
+                    f"Fetched {len(batch_items)} YouTube videos (batch {i // 50 + 1})."
+                )
             except Exception as exc:
                 self.logger.error(f"Failed to fetch batch {i // 50 + 1}: {exc}")
         return records
@@ -98,7 +111,11 @@ class YouTubeCollector(AbstractCollector):
             snippet = item.get("snippet", {})
             stats = item.get("statistics", {})
             # Parse timestamp robustly
-            posted_at = isoparse(snippet.get("publishedAt")) if snippet.get("publishedAt") else datetime.utcnow()
+            posted_at = (
+                isoparse(snippet.get("publishedAt"))
+                if snippet.get("publishedAt")
+                else datetime.utcnow()
+            )
             # Determine content type (simple inference based on duration if available)
             content_type = "Video"
             # Build PostSchema
@@ -148,6 +165,7 @@ class YouTubeCollector(AbstractCollector):
                 return category
         return "Other"
 
+
 # Simple API client with retry & quota handling
 class YouTubeAPIClient:
     """Thin wrapper around the YouTube Data API with retry and quota awareness."""
@@ -169,9 +187,13 @@ class YouTubeAPIClient:
         attempt = 0
         while attempt < self.max_retries:
             try:
-                resp = self.session.get(self.endpoint, params=params, timeout=self.timeout)
+                resp = self.session.get(
+                    self.endpoint, params=params, timeout=self.timeout
+                )
                 if resp.status_code in (403, 429):
-                    self.logger.warning(f"YouTube API quota limit reached (status {resp.status_code}).")
+                    self.logger.warning(
+                        f"YouTube API quota limit reached (status {resp.status_code})."
+                    )
                     # Log detailed error if present
                     try:
                         err = resp.json().get("error", {})
@@ -184,7 +206,9 @@ class YouTubeAPIClient:
                 return data.get("items", [])
             except requests.RequestException as exc:
                 attempt += 1
-                backoff = (2 ** attempt) + random.uniform(0, 1)
-                self.logger.error(f"YouTube API request failed (attempt {attempt}/{self.max_retries}): {exc}. Retrying in {backoff:.2f}s.")
+                backoff = (2**attempt) + random.uniform(0, 1)
+                self.logger.error(
+                    f"YouTube API request failed (attempt {attempt}/{self.max_retries}): {exc}. Retrying in {backoff:.2f}s."
+                )
                 time.sleep(backoff)
         return []

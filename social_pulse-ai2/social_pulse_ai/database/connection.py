@@ -1,4 +1,5 @@
-'''Database connection and session handling using SQLAlchemy for PostgreSQL.'''
+"""Database connection and session handling using SQLAlchemy for PostgreSQL."""
+
 import os
 from pathlib import Path
 
@@ -12,12 +13,14 @@ BASE_DIR = Path(__file__).resolve().parents[2]
 load_dotenv(BASE_DIR / ".env")
 
 # Build DATABASE_URL from individual components
-DB_USER = os.getenv('DB_USER', 'postgres')
-DB_PASSWORD = os.getenv('DB_PASSWORD', 'postgres')
-DB_HOST = os.getenv('DB_HOST', 'localhost')
-DB_PORT = os.getenv('DB_PORT', '5432')
-DB_NAME = os.getenv('DB_NAME', 'social_pulse')
-DATABASE_URL = f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+DB_USER = os.getenv("DB_USER", "postgres")
+DB_PASSWORD = os.getenv("DB_PASSWORD", "postgres")
+DB_HOST = os.getenv("DB_HOST", "localhost")
+DB_PORT = os.getenv("DB_PORT", "5432")
+DB_NAME = os.getenv("DB_NAME", "social_pulse")
+DATABASE_URL = (
+    f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
+)
 
 # Create engine with echo disabled for production; set echo=True for debugging
 engine = create_engine(DATABASE_URL, echo=False, future=True)
@@ -27,6 +30,7 @@ SessionLocal = sessionmaker(bind=engine, autocommit=False, autoflush=False, futu
 
 # Base class for models
 Base = declarative_base()
+
 
 def get_db():
     """Yield a new SQLAlchemy session.

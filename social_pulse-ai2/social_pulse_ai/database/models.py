@@ -1,6 +1,8 @@
-'''SQLAlchemy ORM models for SocialPulse AI.'''
+"""SQLAlchemy ORM models for SocialPulse AI."""
+
 from sqlalchemy import Column, Integer, BigInteger, String, DateTime, JSON, Float, func
 from .connection import Base
+
 
 class Post(Base):
     __tablename__ = "posts"
@@ -8,9 +10,13 @@ class Post(Base):
     id = Column(BigInteger, primary_key=True, autoincrement=True, index=True)
     # Business identifier from platform
     platform_post_id = Column(String, unique=True, nullable=False, index=True)
-    platform = Column(String(50), nullable=False, index=True)  # e.g., youtube, instagram
+    platform = Column(
+        String(50), nullable=False, index=True
+    )  # e.g., youtube, instagram
     content = Column(String, nullable=False)
-    posted_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    posted_at = Column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
     # Flattened metrics
     views = Column(Integer, nullable=False, default=0)
     likes = Column(Integer, nullable=False, default=0)

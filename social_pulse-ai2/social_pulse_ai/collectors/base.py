@@ -1,4 +1,5 @@
-'''Abstract base class for all collectors.'''
+"""Abstract base class for all collectors."""
+
 import abc
 from typing import List, Any
 
@@ -6,6 +7,7 @@ from ..services.validation import validate_records
 from ..services.export import export_to_csv
 from ..repositories.post_repository import PostRepository
 from ..utils.logger import get_logger
+
 
 class AbstractCollector(abc.ABC):
     """Base collector defining the data‑ingestion pipeline.
@@ -47,7 +49,9 @@ class AbstractCollector(abc.ABC):
             # Placeholder formulas for advanced scores
             rec["viral_score"] = rec["engagement_rate"] * 100
             rec["save_ratio"] = metrics.get("saves", 0) / (views + 1e-9)
-            rec["follower_conversion_rate"] = metrics.get("new_followers", 0) / (views + 1e-9)
+            rec["follower_conversion_rate"] = metrics.get("new_followers", 0) / (
+                views + 1e-9
+            )
         return records
 
     def save(self, records: List[Any]):
@@ -55,6 +59,7 @@ class AbstractCollector(abc.ABC):
         The repository expects ORM objects; we map dicts to the SQLAlchemy model.
         """
         from ..database.models import Post
+
         orm_objects = []
         for rec in records:
             orm_objects.append(Post(**rec))
